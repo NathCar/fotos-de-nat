@@ -100,11 +100,11 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 ## Pages
 
-| URL                 | Shows                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                 | Home. A grid of small photos picked in `home.yaml`, and a row of gallery covers behind it. Click the empty space or **Covers** to switch between them. |
-| `/galleries`        | Every gallery, newest number first, with its cover. Hover a cover to see more of its photos.                                                           |
-| `/galleries/<slug>` | One gallery, laid out with its template. **Info +** shows the `intro` and `filmStock`.                                                                 |
+| URL                 | Shows                                                                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Home. A grid of small photos picked in `home.yaml`, and a row of gallery covers behind it. Click the empty space to switch between them. |
+| `/galleries`        | Every gallery, newest number first, with its cover. Hover a cover to see more of its photos.                                             |
+| `/galleries/<slug>` | One gallery, laid out with its template. **Info +** shows the `intro` and `filmStock`.                                                   |
 
 The navigation sits at the bottom of every page. On phones it's centred and inverts
 its colour over photos so it stays readable.

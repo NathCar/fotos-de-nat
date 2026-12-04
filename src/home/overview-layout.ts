@@ -4,17 +4,10 @@ export interface Cell {
   align: "start" | "center" | "end";
 }
 
-const ALIGNS: Cell["align"][] = ["start", "start", "center", "end"];
+type Move = "across" | "diagonal" | "down";
 
-// Diagonals are weighted double so the page reads as staircases.
-const STEPS: [number, number][] = [
-  [1, 1],
-  [-1, 1],
-  [1, 1],
-  [-1, 1],
-  [1, 0],
-  [0, 1],
-];
+const ACROSS_CHANCE = 0.35;
+const MAX_ACROSS = 2;
 
 /** Small seeded PRNG (mulberry32), so the same photos always get the same layout. */
 function seeded(seed: number): () => number {
@@ -28,31 +21,77 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** Places photos one column wide on a grid, in short diagonal, flat or vertical runs. */
-export function overviewLayout(count: number, cols: number, seed = 7): Cell[] {
-  const random = seeded(seed);
-  const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)];
-  const taken = new Set<string>();
-  const cells: Cell[] = [];
-  let top = 1;
-
-  while (cells.length < count) {
-    const length = 2 + Math.floor(random() * 4);
-    const [dc, dr] = pick(STEPS);
-    let col = 1 + Math.floor(random() * cols);
-    let row = Math.max(1, top + Math.floor(random() * 3) - 1);
-    let placed = 0;
-
-    while (placed < length && cells.length < count) {
-      const key = `${col},${row}`;
-      if (col < 1 || col > cols || taken.has(key)) break;
-      taken.add(key);
-      cells.push({ col, row, align: pick(ALIGNS) });
-      placed++;
-      col += dc;
-      row += dr;
-    }
-    top += Math.max(1, Math.ceil(placed / 2));
+/** The moves for one edge-to-edge pass: `steps` sideways moves plus `downs` straight down. */
+function passMoves(
+  steps: number,
+  downs: number,
+  turning: boolean,
+  random: () => number,
+): Move[] {
+  const moves: Move[] = [];
+  let across = 0;
+  for (let i = 0; i < steps; i++) {
+    // Coming off an edge, the cell beside the last photo is taken, so go down.
+    const canCross = !(turning && i === 0) && across < MAX_ACROSS;
+    const move = canCross && random() < ACROSS_CHANCE ? "across" : "diagonal";
+    across = move === "across" ? across + 1 : 0;
+    moves.push(move);
   }
-  return cells;
+  let placed = 0;
+  for (let tries = 0; placed < downs && tries < 200; tries++) {
+    const at = 1 + Math.floor(random() * moves.length);
+    if (moves[at - 1] === "down" || moves[at] === "down") continue;
+    moves.splice(at, 0, "down");
+    placed++;
+  }
+  return moves;
+}
+
+/**
+ * Lays photos out as one unbroken staircase: from the top-left corner to the
+ * right edge, back to the left edge, and so on. Each photo touches the one
+ * before it, beside it or at a corner.
+ */
+export function overviewLayout(count: number, cols: number, seed = 7): Cell[] {
+  if (count === 0) return [];
+  const random = seeded(seed);
+  const steps = cols - 1;
+  const passes = Math.max(1, Math.floor((count - 1) / Math.max(1, steps)));
+  const extra = Math.max(0, count - 1 - passes * steps);
+
+  const moves: Move[] = [];
+  for (let p = 0; p < passes; p++) {
+    const downs =
+      Math.floor((extra * (p + 1)) / passes) - Math.floor((extra * p) / passes);
+    moves.push(...passMoves(steps, downs, p > 0, random));
+  }
+
+  const path = [{ col: 1, row: 1 }];
+  let dir = 1;
+  for (const move of moves.slice(0, count - 1)) {
+    const last = path[path.length - 1];
+    if (move !== "down" && (last.col + dir < 1 || last.col + dir > cols))
+      dir = -dir;
+    path.push({
+      col: move === "down" ? last.col : last.col + dir,
+      row: move === "across" ? last.row : last.row + 1,
+    });
+  }
+  while (path.length < count) {
+    const last = path[path.length - 1];
+    path.push({ col: last.col, row: last.row + 1 });
+  }
+
+  // Each photo hugs the edge that meets its neighbour in the row above or below.
+  return path.map((cell, i) => {
+    const firstInRow = path[i - 1]?.row !== cell.row;
+    const lastInRow = path[i + 1]?.row !== cell.row;
+    const align =
+      firstInRow && !lastInRow
+        ? "start"
+        : lastInRow && !firstInRow
+          ? "end"
+          : "center";
+    return { ...cell, align };
+  });
 }

@@ -15,8 +15,7 @@ export function initHome(root: HTMLElement): void {
   const overview = layers.get("overview");
   const featuredRow = root.querySelector<HTMLElement>("[data-featured-row]");
   const title = document.querySelector<HTMLAnchorElement>("[data-nav-title]");
-  const switcher = document.querySelector<HTMLButtonElement>("[data-switch]");
-  if (!overview || !title || !switcher) return;
+  if (!overview || !title) return;
 
   let active: LayerName = "overview";
   let zoomedOn: HTMLElement | null = null;
@@ -29,7 +28,6 @@ export function initHome(root: HTMLElement): void {
       el.classList.toggle("active", on);
       el.inert = !on;
     }
-    switcher!.textContent = name === "overview" ? "Covers" : "Overview";
     setTitle(null);
   }
 
@@ -80,10 +78,6 @@ export function initHome(root: HTMLElement): void {
   layers.get("featured")?.addEventListener("click", (e) => {
     if (!(e.target as Element).closest("a")) show("overview");
   });
-
-  switcher.addEventListener("click", () =>
-    show(active === "overview" ? "featured" : "overview"),
-  );
 
   for (const layer of layers.values()) {
     layer.addEventListener("pointerover", (e) => {

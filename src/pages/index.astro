@@ -26,20 +26,12 @@ const photos = await getHomePhotos();
   </div>
 
   <a slot="nav" class="nav-title" data-nav-title aria-live="polite"></a>
-  <div slot="nav" class="nav-extra">
-    <button class="switch" type="button" data-switch hidden>Covers</button>
-  </div>
 </BaseLayout>
 
 <script>
   import { initHome } from "../home/home";
   const root = document.querySelector<HTMLElement>("[data-home]");
-  if (root) {
-    initHome(root);
-    document
-      .querySelector<HTMLElement>("[data-switch]")
-      ?.removeAttribute("hidden");
-  }
+  if (root) initHome(root);
 </script>
 
 <style>
@@ -68,13 +60,5 @@ const photos = await getHomePhotos();
     opacity: 1;
     filter: none;
     cursor: auto;
-  }
-  .switch {
-    padding: 0;
-  }
-  @media (orientation: portrait) {
-    .switch {
-      color: #898989;
-    }
   }
 </style>
