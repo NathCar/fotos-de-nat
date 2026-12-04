@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import OverviewGrid from "../home/OverviewGrid.astro";
 import FeaturedRow from "../home/FeaturedRow.astro";
+import Intro from "../home/Intro.astro";
 import { getGalleries } from "../lib/content-source";
 import { getHomePhotos } from "../lib/home";
 import { ogImage } from "../lib/og-image";
@@ -17,6 +18,7 @@ const photos = await getHomePhotos();
   image={ogImage(galleries[0])}
   current="home"
 >
+  <Intro />
   <h1 class="visually-hidden">{SITE.name}</h1>
   <div class="home" data-home>
     <OverviewGrid items={photos} />

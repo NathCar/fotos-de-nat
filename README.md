@@ -109,6 +109,9 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 The navigation sits at the bottom of every page. On phones it's centred and inverts
 its colour over photos so it stays readable.
 
+The first time someone opens the home page in a browser session, the site name
+shows on its own for about two seconds, then fades to reveal the photos.
+
 On the home page, on a computer, clicking a photo zooms in on it and shows its
 gallery's name in the navigation; clicking it again opens the gallery, and clicking
 anywhere else or pressing Esc zooms back out. On phones, tapping a photo opens its
@@ -437,6 +440,7 @@ src/
     OverviewGrid.astro        the home page's grid of small photos
     overview-layout.ts        where each of those photos sits
     FeaturedRow.astro         the row of gallery covers
+    Intro.astro               the site name shown on the first visit
     home.ts                   switching layers, zoom, hover titles
   components/
     Photo.astro               one protected, responsive photo
