@@ -44,11 +44,29 @@ export function initHome(root: HTMLElement): void {
     const x = box.width / 2 - (r.left - box.left + r.width / 2) * scale;
     const y = box.height / 2 - (r.top - box.top + r.height / 2) * scale;
     overview!.style.transform = `matrix(${scale}, 0, 0, ${scale}, ${x}, ${y})`;
+    sharpen(scale, x, y);
     overview!.classList.add("zoomed");
     zoomedOn?.classList.remove("focus");
     zoomedOn = block;
     block.classList.add("focus");
     setTitle(block.querySelector("a"));
+  }
+
+  // Grid photos load small files; ask for bigger ones for those visible once zoomed.
+  function sharpen(scale: number, x: number, y: number): void {
+    const box = overview!.getBoundingClientRect();
+    for (const img of overview!.querySelectorAll<HTMLImageElement>("img")) {
+      const r = img.getBoundingClientRect();
+      const left = (r.left - box.left) * scale + x;
+      const top = (r.top - box.top) * scale + y;
+      const width = r.width * scale;
+      const visible =
+        left < box.width &&
+        left + width > 0 &&
+        top < box.height &&
+        top + r.height * scale > 0;
+      if (visible) img.sizes = `${Math.ceil(width)}px`;
+    }
   }
 
   function zoomOut(): void {
