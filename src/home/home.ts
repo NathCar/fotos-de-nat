@@ -41,12 +41,10 @@ export function initHome(root: HTMLElement): void {
   function zoomIn(block: HTMLElement): void {
     const r = block.getBoundingClientRect();
     const box = overview!.getBoundingClientRect();
-    const zoom = r.height > r.width ? PORTRAIT_ZOOM : ZOOM;
-    const scale = Math.min(box.width / r.width, box.height / r.height) * zoom;
+    const scale = zoomScale(r, box);
     const x = box.width / 2 - (r.left - box.left + r.width / 2) * scale;
     const y = box.height / 2 - (r.top - box.top + r.height / 2) * scale;
     overview!.style.transform = `matrix(${scale}, 0, 0, ${scale}, ${x}, ${y})`;
-    sharpen(scale, x, y);
     overview!.classList.add("zoomed");
     zoomedOn?.classList.remove("focus");
     zoomedOn = block;
@@ -54,20 +52,18 @@ export function initHome(root: HTMLElement): void {
     setTitle(block.querySelector("a"));
   }
 
-  // Grid photos load small files; ask for bigger ones for those visible once zoomed.
-  function sharpen(scale: number, x: number, y: number): void {
+  function zoomScale(r: DOMRect, box: DOMRect): number {
+    const zoom = r.height > r.width ? PORTRAIT_ZOOM : ZOOM;
+    return Math.min(box.width / r.width, box.height / r.height) * zoom;
+  }
+
+  // Load zoom-sized files up front so the swap happens while photos are still small.
+  function preloadZoomed(): void {
+    if (portraitScreen.matches) return;
     const box = overview!.getBoundingClientRect();
     for (const img of overview!.querySelectorAll<HTMLImageElement>("img")) {
       const r = img.getBoundingClientRect();
-      const left = (r.left - box.left) * scale + x;
-      const top = (r.top - box.top) * scale + y;
-      const width = r.width * scale;
-      const visible =
-        left < box.width &&
-        left + width > 0 &&
-        top < box.height &&
-        top + r.height * scale > 0;
-      if (visible) img.sizes = `${Math.ceil(width)}px`;
+      img.sizes = `${Math.ceil(r.width * zoomScale(r, box))}px`;
     }
   }
 
@@ -120,4 +116,6 @@ export function initHome(root: HTMLElement): void {
 
   root.dataset.enhanced = "";
   show("overview");
+  if (document.readyState === "complete") preloadZoomed();
+  else addEventListener("load", preloadZoomed, { once: true });
 }
