@@ -67,8 +67,6 @@ export function initHome(root: HTMLElement): void {
       if (!link) show("featured");
       return;
     }
-    // The zoomed photo's second click follows its link to the gallery.
-    if (block && block === zoomedOn) return;
     e.preventDefault();
     if (zoomedOn) zoomOut();
     else if (block) zoomIn(block);

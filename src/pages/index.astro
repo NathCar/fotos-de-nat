@@ -53,12 +53,18 @@ const photos = await getHomePhotos();
     cursor: pointer;
     transition:
       opacity var(--speed) var(--ease),
-      filter var(--speed) var(--ease);
+      filter var(--speed) var(--ease),
+      transform var(--speed) var(--ease);
   }
   .home[data-enhanced] :global(.layer.active) {
     z-index: 2;
     opacity: 1;
     filter: none;
     cursor: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home[data-enhanced] :global(.layer) {
+      transition: none;
+    }
   }
 </style>

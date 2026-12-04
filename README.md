@@ -113,9 +113,9 @@ The first time someone opens the home page in a browser session, the site name
 shows on its own for about two seconds, then fades to reveal the photos.
 
 On the home page, on a computer, clicking a photo zooms in on it and shows its
-gallery's name in the navigation; clicking it again opens the gallery, and clicking
-anywhere else or pressing Esc zooms back out. On phones, tapping a photo opens its
-gallery.
+gallery's name in the navigation. Clicking again, anywhere, or pressing Esc zooms
+back out; the gallery name in the navigation opens the gallery. On phones, tapping
+a photo opens its gallery.
 
 ## Add or change a gallery
 

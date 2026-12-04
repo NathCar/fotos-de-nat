@@ -71,12 +71,6 @@ const narrow = overviewLayout(items.length, 4);
   }
   .block a {
     display: block;
-    cursor: zoom-in;
-  }
-  .overview.zoomed .block a {
-    cursor: zoom-out;
-  }
-  .overview.zoomed .block.focus a {
     cursor: pointer;
   }
   .block :global(.grid-photo) {
@@ -94,9 +88,6 @@ const narrow = overviewLayout(items.length, 4);
       grid-column: var(--mc);
       grid-row: var(--mr);
       align-self: var(--ma);
-    }
-    .block a {
-      cursor: pointer;
     }
   }
 
