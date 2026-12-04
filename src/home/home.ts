@@ -4,6 +4,7 @@ type LayerName = "overview" | "featured";
 
 const portraitScreen = matchMedia("(orientation: portrait)");
 const ZOOM = 0.4;
+const PORTRAIT_ZOOM = 0.7;
 
 export function initHome(root: HTMLElement): void {
   const layers = new Map(
@@ -40,7 +41,8 @@ export function initHome(root: HTMLElement): void {
   function zoomIn(block: HTMLElement): void {
     const r = block.getBoundingClientRect();
     const box = overview!.getBoundingClientRect();
-    const scale = Math.min(box.width / r.width, box.height / r.height) * ZOOM;
+    const zoom = r.height > r.width ? PORTRAIT_ZOOM : ZOOM;
+    const scale = Math.min(box.width / r.width, box.height / r.height) * zoom;
     const x = box.width / 2 - (r.left - box.left + r.width / 2) * scale;
     const y = box.height / 2 - (r.top - box.top + r.height / 2) * scale;
     overview!.style.transform = `matrix(${scale}, 0, 0, ${scale}, ${x}, ${y})`;
