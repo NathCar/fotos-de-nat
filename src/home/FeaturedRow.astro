@@ -1,0 +1,97 @@
+---
+import Photo from "../components/Photo.astro";
+import type { Gallery } from "../lib/types";
+import { coverPhoto } from "../lib/cover";
+import { galleryUrl } from "../lib/routes";
+
+interface Props {
+  galleries: Gallery[];
+}
+
+const { galleries } = Astro.props;
+---
+
+<div class="layer featured" data-layer="featured" data-featured>
+  <ul class="row" data-featured-row>
+    {
+      galleries.map((g) => {
+        const photo = coverPhoto(g);
+        const portrait = photo.height > photo.width;
+        return (
+          <li>
+            <a
+              class:list={["cover", portrait ? "portrait" : "landscape"]}
+              href={galleryUrl(g)}
+              data-title={g.title}
+            >
+              <Photo
+                photo={photo}
+                sizes={
+                  portrait
+                    ? `(orientation: portrait) 40svh, ${((40 * photo.width) / photo.height).toFixed(1)}vmin`
+                    : "(orientation: portrait) 100vw, 30vmax"
+                }
+                class="cover-photo"
+              />
+              <span class="visually-hidden">{g.title}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .row {
+    list-style: none;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap);
+    padding: var(--ms);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .row::-webkit-scrollbar {
+    display: none;
+  }
+  .row li {
+    flex: 0 0 auto;
+  }
+  .cover {
+    display: block;
+  }
+  .cover :global(.cover-photo) {
+    background: var(--placeholder);
+    max-width: none;
+  }
+  .portrait :global(.cover-photo) {
+    height: 40vmin;
+    width: auto;
+  }
+  .landscape :global(.cover-photo) {
+    width: 30vmax;
+    height: auto;
+  }
+
+  @media (orientation: portrait) {
+    .row {
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav) + var(--ms) * 2);
+    }
+    .row li {
+      max-width: 100%;
+    }
+    .portrait :global(.cover-photo) {
+      height: 40svh;
+    }
+    .landscape :global(.cover-photo) {
+      width: calc(100vw - 2 * var(--ms));
+    }
+  }
+</style>

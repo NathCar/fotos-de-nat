@@ -10,9 +10,9 @@ interface Props {
 const { gallery } = Astro.props;
 const name = galleryName(gallery);
 
-// Photos are sized by height, so derive width from aspect ratio. Keep 72px in sync with --head.
+// Photos are sized by height, so derive width from aspect ratio. Keep 48px in sync with --nav.
 const heightSized = (p: { width: number; height: number }) =>
-  `calc((100vh - 72px) * ${(0.92 * (p.width / p.height)).toFixed(4)})`;
+  `calc((100vh - 48px) * ${(0.92 * (p.width / p.height)).toFixed(4)})`;
 ---
 
 <section
@@ -75,7 +75,7 @@ const heightSized = (p: { width: number; height: number }) =>
 
 <style>
   .stage {
-    height: calc(100dvh - var(--head));
+    height: calc(100dvh - var(--nav));
     position: relative;
     overflow: hidden;
     display: flex;

@@ -1,0 +1,108 @@
+---
+import Photo from "../components/Photo.astro";
+import type { HomePhoto } from "../lib/home";
+import { galleryUrl } from "../lib/routes";
+import { overviewLayout } from "./overview-layout";
+
+interface Props {
+  items: HomePhoto[];
+}
+
+const { items } = Astro.props;
+const wide = overviewLayout(items.length, 12);
+const narrow = overviewLayout(items.length, 4);
+---
+
+<div class="layer overview" data-layer="overview" data-overview>
+  <ul class="grid">
+    {
+      items.map(({ photo, gallery }, i) => (
+        <li
+          class="block"
+          style={[
+            `--c:${wide[i].col}`,
+            `--r:${wide[i].row}`,
+            `--a:${wide[i].align}`,
+            `--mc:${narrow[i].col}`,
+            `--mr:${narrow[i].row}`,
+            `--ma:${narrow[i].align}`,
+          ].join(";")}
+        >
+          <a
+            href={galleryUrl(gallery)}
+            data-title={gallery.title}
+            aria-label={`${photo.alt}, from ${gallery.title}`}
+          >
+            <Photo
+              photo={photo}
+              priority={i < 12}
+              sizes="(orientation: portrait) 25vw, 9vw"
+              class="grid-photo"
+            />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .overview {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform-origin: 0 0;
+    transition: transform var(--speed) var(--ease);
+  }
+  .overview.zoomed {
+    overflow: hidden;
+  }
+  .grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    gap: var(--gap);
+    padding: 5rem var(--ms) calc(var(--nav) + var(--ms) * 2);
+  }
+  .block {
+    grid-column: var(--c);
+    grid-row: var(--r);
+    align-self: var(--a);
+  }
+  .block a {
+    display: block;
+    cursor: zoom-in;
+  }
+  .overview.zoomed .block a {
+    cursor: zoom-out;
+  }
+  .overview.zoomed .block.focus a {
+    cursor: pointer;
+  }
+  .block :global(.grid-photo) {
+    width: 100%;
+    height: auto;
+    background: var(--placeholder);
+  }
+
+  @media (orientation: portrait) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: var(--ms) var(--ms) calc(var(--nav) + var(--ms) * 2);
+    }
+    .block {
+      grid-column: var(--mc);
+      grid-row: var(--mr);
+      align-self: var(--ma);
+    }
+    .block a {
+      cursor: pointer;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .overview {
+      transition: none;
+    }
+  }
+</style>

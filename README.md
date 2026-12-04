@@ -1,7 +1,7 @@
 # fotos de nat
 
-A photography website: numbered galleries of photos, each shown with a
-layout template. It's a static [Astro](https://astro.build) site deployed on [Vercel](https://vercel.com).
+A photography website: a home page of photos from every gallery, an index of
+numbered galleries, and one page per gallery. It's a static [Astro](https://astro.build) site deployed on [Vercel](https://vercel.com).
 
 Photos aren't stored in this repo. They live in [Cloudinary](https://cloudinary.com)
 as protected 2000px copies, and each gallery is a short YAML config file.
@@ -12,7 +12,9 @@ as protected 2000px copies, and each gallery is a short YAML config file.
 ## Contents
 
 - [Use this repo for your own photos](#use-this-repo-for-your-own-photos)
+- [Pages](#pages)
 - [Add or change a gallery](#add-or-change-a-gallery)
+- [Change the home page](#change-the-home-page)
 - [Gallery config reference](#gallery-config-reference)
 - [Templates](#templates)
 - [Add a new template](#add-a-new-template)
@@ -60,7 +62,7 @@ Edit `src/site.config.ts`:
 
 | Field         | Used for                                                        |
 | ------------- | --------------------------------------------------------------- |
-| `name`        | The name in the header, page titles and link previews           |
+| `name`        | The name in the navigation, page titles and link previews       |
 | `tagline`     | Home page title (`name — tagline`) and default descriptions     |
 | `description` | Home page description for search engines and link previews      |
 | `url`         | Your site's address, used for canonical links and link previews |
@@ -95,6 +97,22 @@ npm run dev      # http://localhost:4321
    it matches `url` in `src/site.config.ts`.
 
 Every push to `main` redeploys the site, and every pull request gets a preview.
+
+## Pages
+
+| URL                 | Shows                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                 | Home. A grid of small photos picked in `home.yaml`, and a row of gallery covers behind it. Click the empty space or **Covers** to switch between them. |
+| `/galleries`        | Every gallery, newest number first, with its cover. Hover a cover to see more of its photos.                                                           |
+| `/galleries/<slug>` | One gallery, laid out with its template. **Info +** shows the `intro` and `filmStock`.                                                                 |
+
+The navigation sits at the bottom of every page. On phones it's centred and inverts
+its colour over photos so it stays readable.
+
+On the home page, on a computer, clicking a photo zooms in on it and shows its
+gallery's name in the navigation; clicking it again opens the gallery, and clicking
+anywhere else or pressing Esc zooms back out. On phones, tapping a photo opens its
+gallery.
 
 ## Add or change a gallery
 
@@ -131,19 +149,19 @@ number: 10
 title: Japan
 ```
 
-It shows every photo in the `japan` folder with the carousel, in random order.
+It shows every photo in the `japan` folder in the slider, in random order.
 
 Add optional fields to control more:
 
 ```yaml
 # Required
-number: 10 # position in the header; must be unique
+number: 10 # position in the galleries index; must be unique
 title: Japan # shown under the photos and in the page title
 
 # Optional
 intro: Two weeks in Tokyo and Kyoto. # description for search engines and link previews
-template: carousel # layout; defaults to carousel
-cover: IMG_1240 # photo to open on; defaults to a random one
+template: strip # layout; defaults to strip
+cover: IMG_1240 # cover photo; defaults to the first one
 photos: # which photos, in order; defaults to all, shuffled
   - IMG_1234
   - IMG_1240
@@ -157,37 +175,59 @@ what happens when it's left out.
 ### 3. Publish
 
 Commit and push. Vercel builds and deploys the site, and the gallery appears in the
-header.
+galleries index.
 
 ### Changing a gallery later
 
 - **Reorder, remove or add photos:** edit the `photos` list and push.
 - **Change the order of galleries:** change their `number` values.
-- **Remove a gallery:** delete its YAML file. The photos stay in Cloudinary until you
+- **Remove a photo:** if it's also listed in `home.yaml`, remove it there too, or the
+  build stops with an error naming it.
+- **Remove a gallery:** delete its YAML file and any of its photos in `home.yaml`. The photos stay in Cloudinary until you
   delete the folder there.
 - **A gallery with no `photos` list** shows every photo in its folder. New uploads
   appear on the next deploy. Nothing changes in git, so trigger one from Vercel
   (**Deployments → ⋯ → Redeploy**).
 
+## Change the home page
+
+The photos on the home page are listed in `src/content/home.yaml`, one per line, as
+`gallery/photo`: the gallery's YAML filename without `.yaml`, then the photo's name
+from that gallery.
+
+```yaml
+photos:
+  - argentina/IMG_3058
+  - japan/DSCF6018
+```
+
+- **Add, remove or reorder photos:** edit the list and push. The photo must be one of
+  the gallery's photos.
+- **The layout** (where each photo sits) is worked out from the number of photos, so
+  it stays the same until the list gets longer or shorter. Reordering moves photos
+  between the same spots.
+- Clicking a photo on the home page opens the gallery it's listed under.
+- Each gallery's `cover` is used in the row of covers and on the galleries index.
+
 ## Gallery config reference
 
 ### Required
 
-| Field    | Meaning                                                                     |
-| -------- | --------------------------------------------------------------------------- |
-| `number` | Position in the header. Must be unique. The lowest number is the home page. |
-| `title`  | Shown under the photos and in the page title.                               |
+| Field    | Meaning                                                              |
+| -------- | -------------------------------------------------------------------- |
+| `number` | Position in the galleries index, shown as `( 01. )`. Must be unique. |
+| `title`  | Shown under the photos and in the page title.                        |
 
 ### Optional
 
-| Field       | Meaning                                                     | If left out                                                                                                                 |
-| ----------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `intro`     | Page description for search engines and link previews.      | "Film Photography from Japan.", built from the site `tagline` and title. The home page uses the site `description` instead. |
-| `template`  | How the photos are laid out. See [Templates](#templates).   | `carousel`                                                                                                                  |
-| `cover`     | The photo the gallery opens on, also used in link previews. | Opens on a random photo; link previews use the first photo                                                                  |
-| `photos`    | Which photos to show, in this order.                        | Every photo in the folder, in random order, reshuffled on each deploy                                                       |
-| `folder`    | The Cloudinary folder to read photos from.                  | The filename without `.yaml`                                                                                                |
-| `filmStock` | Shown after the title, e.g. "Japan · Portra 400".           | Only the title is shown                                                                                                     |
+| Field       | Meaning                                                                                      | If left out                                                             |
+| ----------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `intro`     | Shown under **Info +**, and the page description for search engines and link previews.       | "Film Photography from Japan.", built from the site `tagline` and title |
+| `template`  | How the photos are laid out. See [Templates](#templates).                                    | `strip`                                                                 |
+| `cover`     | The gallery's cover in the galleries index, the home page's row of covers and link previews. | The first photo                                                         |
+| `photos`    | Which photos to show, in this order.                                                         | Every photo in the folder, in random order, reshuffled on each deploy   |
+| `folder`    | The Cloudinary folder to read photos from.                                                   | The filename without `.yaml`                                            |
+| `filmStock` | Shown under **Info +** and on the galleries index.                                           | Not shown                                                               |
 
 ### Photo entries
 
@@ -217,11 +257,11 @@ The build stops with a clear error if:
 
 Set `template:` in a gallery's YAML file to choose its layout.
 
-| Template   | Layout                                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `carousel` | One photo at a time in a looping, draggable horizontal strip. Opens on the `cover`. The default.                                                                           |
-| `scatter`  | A vertical scroll of photos at varied sizes and positions, with plenty of white space. Photos load as you scroll and fade in. On phones, photos alternate left and right.  |
-| `strip`    | A row of photos along the top of the page that scrolls sideways with a trackpad, mouse wheel or swipe. Click a photo to enlarge it; click again or press Esc to shrink it. |
+| Template   | Layout                                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `carousel` | One photo at a time in a looping, draggable horizontal strip. Opens on the `cover`.                                                                                       |
+| `scatter`  | A vertical scroll of photos at varied sizes and positions, with plenty of white space. Photos load as you scroll and fade in. On phones, photos alternate left and right. |
+| `strip`    | The default. A row of photos that scrolls sideways with a trackpad, mouse wheel or swipe. Click a photo to enlarge it; click again or press Esc to shrink it.             |
 
 In `scatter`, the order of `photos` sets the layout, and `cover` has no effect
 because the gallery always starts at the top. The layout depends on the gallery's
@@ -236,9 +276,10 @@ photos:
 
 On phones, photos alternate left and right, and landscapes fill the full width.
 
-In `strip`, photos appear in the order of `photos`, and `cover` has no effect because
-the row always starts at the first photo. Only one photo is enlarged at a time. On
-phones, an enlarged photo is capped at the screen width.
+In `strip`, photos appear in the order of `photos`, and the row always starts at the
+first photo. Only one photo is enlarged at a time. On phones and other tall screens
+the photos stack vertically instead, and tapping a portrait widens it to the screen
+width.
 
 ## Add a new template
 
@@ -278,7 +319,7 @@ const { gallery } = Astro.props;
 
 <style>
   .vertical {
-    height: calc(100dvh - var(--head));
+    height: calc(100dvh - var(--nav));
     overflow-y: auto;
     display: grid;
     justify-items: center;
@@ -286,7 +327,7 @@ const { gallery } = Astro.props;
     padding: 24px;
   }
   .vertical :global(.v-photo) {
-    max-height: calc(100dvh - var(--head) - 48px);
+    max-height: calc(100dvh - var(--nav) - 48px);
     width: auto;
   }
 </style>
@@ -353,9 +394,10 @@ Set `template: vertical` in any gallery's YAML file.
   template with `:global(...)`, since Astro scopes styles to each component.
 - **Interactivity:** put client-side code in the template's own folder and load it
   from a `<script>` in the component, as `carousel.ts` and `scatter.ts` do.
-- **Page scroll:** `global.css` sets `overflow: hidden` on `body` because the carousel
-  fills the screen. A scrolling template should scroll its own container, as in the
-  example above.
+- **Page scroll:** `global.css` sets `overflow: hidden` on `body`, so a scrolling
+  template should scroll its own container, as in the example above.
+- **Navigation:** the bottom bar is `--nav` tall. Leave room for it, e.g. with
+  `padding-bottom: var(--nav)`.
 
 ## How photos are protected
 
@@ -382,23 +424,30 @@ file is ever online:
 ```
 src/
   site.config.ts              site name, tagline, description, URL
-  content.config.ts           schema for the gallery YAML files
+  content.config.ts           schema for the gallery and home YAML files
   content/galleries/          one YAML file per gallery
+  content/home.yaml           photos on the home page
   templates/
     names.ts                  list of template names
     index.ts                  template name → component
     carousel/                 the horizontal carousel template
     scatter/                  the scattered vertical-scroll template
     strip/                    the sideways-scrolling row with click-to-enlarge
+  home/
+    OverviewGrid.astro        the home page's grid of small photos
+    overview-layout.ts        where each of those photos sits
+    FeaturedRow.astro         the row of gallery covers
+    home.ts                   switching layers, zoom, hover titles
   components/
     Photo.astro               one protected, responsive photo
-    GalleryView.astro         header + the gallery's template
-    SiteHeader.astro          site name and gallery numbers
+    nav/SiteNav.astro         the bottom navigation
+    GalleryInfo.astro         a gallery's title and Info toggle
     BaseHead.astro            title, description, link-preview tags
   lib/
     cloudinary.ts             lists folders, builds signed URLs (build time only)
     content-source.ts         YAML + Cloudinary → galleries, with validation
-  pages/                      "/" is the first gallery; the rest are /galleries/<slug>
+    home.ts                   home.yaml → photos, with validation
+  pages/                      "/", "/galleries" and "/galleries/<slug>"
 scripts/upload-photos.mjs     resizes and uploads photos
 public/favicon.svg            browser tab icon
 vercel.json                   redirects for old URLs
