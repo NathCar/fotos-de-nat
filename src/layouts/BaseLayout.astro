@@ -10,7 +10,7 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  current: "home" | "galleries";
+  current?: "home" | "galleries";
 }
 
 const { title, description, image, current } = Astro.props;

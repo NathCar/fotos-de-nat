@@ -22,7 +22,7 @@ const photos = await getHomePhotos();
   <h1 class="visually-hidden">{SITE.name}</h1>
   <div class="home" data-home>
     <OverviewGrid items={photos} />
-    <FeaturedRow galleries={galleries} />
+    <FeaturedRow gallery={galleries.at(-1)!} />
   </div>
 
   <a slot="nav" class="nav-title home-title" data-nav-title aria-live="polite"

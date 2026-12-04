@@ -100,11 +100,11 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 ## Pages
 
-| URL                 | Shows                                                                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | Home. A grid of small photos picked in `home.yaml`, and a row of gallery covers behind it. Click the empty space to switch between them. |
-| `/galleries`        | Every gallery, number 1 at the top. Hover a cover to see 3 more photos of the same shape.                                                |
-| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers). **Info +** shows the `intro` and `filmStock`.                              |
+| URL                 | Shows                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Home. A grid of small photos picked in `home.yaml`, and the latest gallery's photos behind it. Click the empty space to switch between them. |
+| `/galleries`        | Every gallery, number 1 at the top. Hover a cover to see 3 more photos of the same shape.                                                    |
+| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                                                |
 
 The navigation sits at the bottom of every page. On phones it's centred and inverts
 its colour over photos so it stays readable.
@@ -210,7 +210,7 @@ photos:
   it stays the same until the list gets longer or shorter. Reordering moves photos
   between the same spots.
 - Clicking a photo on the home page opens the gallery it's listed under.
-- Each gallery's `cover` is used in the row of covers and on the galleries index. A
+- Each gallery's `cover` is used on the galleries index and in link previews. A
   cover needs at least 3 other photos of the same shape (landscape or portrait) for the
   hover preview; if it hasn't got them, the first photo that has is used instead.
 
@@ -225,14 +225,14 @@ photos:
 
 ### Optional
 
-| Field       | Meaning                                                                                      | If left out                                                             |
-| ----------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `intro`     | Shown under **Info +**, and the page description for search engines and link previews.       | "Film Photography from Japan.", built from the site `tagline` and title |
-| `template`  | How the photos are laid out. See [Templates](#templates).                                    | `strip`                                                                 |
-| `cover`     | The gallery's cover in the galleries index, the home page's row of covers and link previews. | The first photo                                                         |
-| `photos`    | Which photos to show, in this order.                                                         | Every photo in the folder, in random order, reshuffled on each deploy   |
-| `folder`    | The Cloudinary folder to read photos from.                                                   | The filename without `.yaml`                                            |
-| `filmStock` | Shown under **Info +** and on the galleries index.                                           | Not shown                                                               |
+| Field       | Meaning                                                       | If left out                                                             |
+| ----------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `intro`     | The page description for search engines and link previews.    | "Film Photography from Japan.", built from the site `tagline` and title |
+| `template`  | How the photos are laid out. See [Templates](#templates).     | `strip`                                                                 |
+| `cover`     | The gallery's cover in the galleries index and link previews. | The first photo                                                         |
+| `photos`    | Which photos to show, in this order.                          | Every photo in the folder, in random order, reshuffled on each deploy   |
+| `folder`    | The Cloudinary folder to read photos from.                    | The filename without `.yaml`                                            |
+| `filmStock` | Shown on the galleries index.                                 | Not shown                                                               |
 
 ### Photo entries
 
@@ -441,13 +441,13 @@ src/
   home/
     OverviewGrid.astro        the home page's grid of small photos
     overview-layout.ts        where each of those photos sits
-    FeaturedRow.astro         the row of gallery covers
+    FeaturedRow.astro         the latest gallery's photos, behind the grid
     Intro.astro               the site name shown on the first visit
     home.ts                   switching layers, zoom, hover titles
   components/
     Photo.astro               one protected, responsive photo
     nav/SiteNav.astro         the bottom navigation
-    GalleryInfo.astro         a gallery's title and Info toggle
+    GalleryInfo.astro         a gallery's title
     BaseHead.astro            title, description, link-preview tags
   lib/
     cloudinary.ts             lists folders, builds signed URLs (build time only)

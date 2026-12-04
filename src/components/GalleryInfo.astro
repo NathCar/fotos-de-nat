@@ -6,58 +6,11 @@ interface Props {
 }
 
 const { gallery } = Astro.props;
-const details = [gallery.intro, gallery.filmStock].filter(Boolean);
 ---
 
-<div class="bar gallery-info" data-info>
+<div class="bar gallery-info">
   <h1 class="title">{gallery.title}</h1>
-  {
-    details.length > 0 && (
-      <div class="more">
-        <button
-          class="toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="gallery-details"
-          data-info-toggle
-        >
-          Info{" "}
-          <span aria-hidden="true" data-info-sign>
-            +
-          </span>
-        </button>
-        <div class="details regular" id="gallery-details" hidden>
-          {details.map((d) => (
-            <p>{d}</p>
-          ))}
-        </div>
-      </div>
-    )
-  }
 </div>
-
-<script>
-  document.querySelectorAll<HTMLElement>("[data-info]").forEach((root) => {
-    const button = root.querySelector<HTMLButtonElement>("[data-info-toggle]");
-    const panel = root.querySelector<HTMLElement>(".details");
-    const sign = root.querySelector<HTMLElement>("[data-info-sign]");
-    if (!button || !panel || !sign) return;
-    const set = (open: boolean) => {
-      button.setAttribute("aria-expanded", String(open));
-      panel.hidden = !open;
-      sign.textContent = open ? "–" : "+";
-      root.classList.toggle("open", open);
-    };
-    button.addEventListener("click", () =>
-      set(button.getAttribute("aria-expanded") !== "true"),
-    );
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || panel.hidden || e.defaultPrevented) return;
-      e.preventDefault();
-      set(false);
-    });
-  });
-</script>
 
 <style>
   .gallery-info {
@@ -69,66 +22,26 @@ const details = [gallery.intro, gallery.filmStock].filter(Boolean);
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .more {
-    grid-column: 7 / span 6;
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    align-items: end;
-    gap: 3ch;
-  }
-  .toggle {
-    padding: 0;
-  }
-  .details {
-    max-width: 70ch;
-  }
-  .details p + p {
-    margin-top: 0.2em;
-  }
 
   @media (orientation: portrait) {
     .gallery-info {
       top: 0;
       bottom: auto;
-      height: 100dvh;
       grid-template-columns: 1fr;
-      grid-template-rows: max-content max-content 1fr;
       justify-items: center;
-      align-items: start;
-      padding: 10ch var(--ms) calc(var(--nav) + var(--ms) * 2);
+      padding-top: 10ch;
       font-size: max(13px, calc(var(--fs) * 1.25));
       color: #fff;
       mix-blend-mode: exclusion;
-      text-align: center;
+    }
+    .title {
+      grid-column: 1;
     }
     .title::before {
       content: "( ";
     }
     .title::after {
       content: " )";
-    }
-    .more {
-      display: contents;
-    }
-    .title,
-    .toggle,
-    .details {
-      grid-column: 1;
-    }
-    .toggle {
-      grid-row: 2;
-      margin-top: 0.4em;
-    }
-    .details {
-      grid-row: 3;
-      align-self: end;
-      text-align: left;
-    }
-    .gallery-info.open {
-      background: var(--overlay);
-      color: var(--ink);
-      mix-blend-mode: normal;
-      pointer-events: auto;
     }
   }
 </style>

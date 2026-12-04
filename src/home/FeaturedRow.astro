@@ -1,28 +1,27 @@
 ---
 import Photo from "../components/Photo.astro";
 import type { Gallery } from "../lib/types";
-import { coverPhoto } from "../lib/cover";
 import { galleryUrl } from "../lib/routes";
 
 interface Props {
-  galleries: Gallery[];
+  /** The latest gallery, shown behind the home grid. */
+  gallery: Gallery;
 }
 
-const { galleries } = Astro.props;
+const { gallery } = Astro.props;
 ---
 
 <div class="layer featured" data-layer="featured" data-featured>
   <ul class="row" data-featured-row>
     {
-      galleries.map((g) => {
-        const photo = coverPhoto(g);
+      gallery.photos.map((photo) => {
         const portrait = photo.height > photo.width;
         return (
           <li>
             <a
               class:list={["cover", portrait ? "portrait" : "landscape"]}
-              href={galleryUrl(g)}
-              data-title={g.title}
+              href={galleryUrl(gallery)}
+              data-title={gallery.title}
             >
               <Photo
                 photo={photo}
@@ -33,7 +32,6 @@ const { galleries } = Astro.props;
                 }
                 class="cover-photo"
               />
-              <span class="visually-hidden">{g.title}</span>
             </a>
           </li>
         );

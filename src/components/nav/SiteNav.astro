@@ -3,7 +3,7 @@ import { SITE } from "../../site.config";
 import { GALLERIES_URL } from "../../lib/routes";
 
 interface Props {
-  current: "home" | "galleries";
+  current?: "home" | "galleries";
 }
 
 const { current } = Astro.props;

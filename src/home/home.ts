@@ -76,17 +76,35 @@ export function initHome(root: HTMLElement): void {
     setTitle(null);
   }
 
+  // The greyed-out latest gallery sits under the grid; clicking one of its photos opens it.
+  function openLatestUnder(e: MouseEvent): boolean {
+    // The layer is inert, so hit-testing skips it; match by position instead.
+    const link = Array.from(
+      root.querySelectorAll<HTMLAnchorElement>("[data-featured] a"),
+    ).find((a) => {
+      const r = a.getBoundingClientRect();
+      return (
+        e.clientX >= r.left &&
+        e.clientX <= r.right &&
+        e.clientY >= r.top &&
+        e.clientY <= r.bottom
+      );
+    });
+    if (link) location.href = link.href;
+    return Boolean(link);
+  }
+
   overview.addEventListener("click", (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>("a");
     const block = link?.closest<HTMLElement>(".block");
     if (portraitScreen.matches) {
-      if (!link) show("featured");
+      if (!link && !openLatestUnder(e)) show("featured");
       return;
     }
     e.preventDefault();
     if (zoomedOn) zoomOut();
     else if (block) zoomIn(block);
-    else show("featured");
+    else if (!openLatestUnder(e)) show("featured");
   });
 
   layers.get("featured")?.addEventListener("click", (e) => {

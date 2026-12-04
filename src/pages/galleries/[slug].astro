@@ -25,7 +25,6 @@ const Template = TEMPLATES[gallery.template];
   title={`${galleryName(gallery)} — ${SITE.name}`}
   description={gallery.intro ?? `${SITE.tagline} from ${gallery.title}.`}
   image={ogImage(gallery)}
-  current="galleries"
 >
   <GalleryIndex backdrop />
   <div class="gallery"><Template gallery={gallery} /></div>
