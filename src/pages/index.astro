@@ -25,7 +25,8 @@ const photos = await getHomePhotos();
     <FeaturedRow galleries={galleries} />
   </div>
 
-  <a slot="nav" class="nav-title" data-nav-title aria-live="polite"></a>
+  <a slot="nav" class="nav-title home-title" data-nav-title aria-live="polite"
+  ></a>
 </BaseLayout>
 
 <script>
@@ -61,6 +62,10 @@ const photos = await getHomePhotos();
     opacity: 1;
     filter: none;
     cursor: auto;
+  }
+  :global(.site-nav .nav-title.home-title) {
+    grid-column: 9 / span 4;
+    text-align: right;
   }
   @media (prefers-reduced-motion: reduce) {
     .home[data-enhanced] :global(.layer) {
