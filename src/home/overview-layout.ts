@@ -81,17 +81,32 @@ function vee(
   return [near, other];
 }
 
+/** A V across the top: down from the top-left corner, a pair in the middle, up to the top-right. */
+function opening(cols: number): Point[] {
+  let depth = 1;
+  while (depth < cols && depth - 1 - Math.floor((cols - depth - 1) / 2) < 1)
+    depth++;
+  const out: Point[] = [];
+  for (let col = 1; col <= depth; col++) out.push({ col, row: col });
+  out.push({ col: depth + 1, row: depth });
+  for (let k = 1; depth + 1 + k <= cols; k++)
+    out.push({
+      col: depth + 1 + k,
+      row: Math.max(1, depth - 1 - Math.floor(k / 2)),
+    });
+  return out;
+}
+
 /**
- * Lays photos out like a staircase drawing: a staircase from the top-left
- * corner to the right edge, then two staircases that meet in the middle, then
- * one out to an edge, and so on. Every photo touches one placed before it.
+ * Lays photos out like a staircase drawing: a V across the top, then a
+ * staircase out to an edge, two staircases that meet in the middle, and so on. Every photo touches one placed before it.
  */
 export function overviewLayout(count: number, cols: number, seed = 7): Cell[] {
   if (count === 0) return [];
   const random = seeded(seed);
-  const path: Point[] = [{ col: 1, row: 1 }];
-  let from = path[0];
-  let edge = cols;
+  const path = opening(cols);
+  let from = path.reduce((low, p) => (p.row > low.row ? p : low));
+  let edge = from.col - 1 > cols - from.col ? 1 : cols;
 
   while (path.length < count) {
     path.push(...run(from, edge, random));
