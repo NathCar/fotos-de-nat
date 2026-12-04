@@ -11,6 +11,7 @@ interface Props {
 
 const { backdrop = false } = Astro.props;
 const THUMB = "(orientation: portrait) 30vw, 9vw";
+const EXTRA = "20vw";
 
 // The list is drawn bottom-up, so this puts the highest number by the nav.
 const rows = (await getGalleries()).toReversed().map((gallery) => ({
@@ -32,16 +33,18 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
           <span class="num regular" aria-hidden="true">
             ( {String(gallery.number).padStart(2, "0")}. )
           </span>
-          <span class="thumbs" style={`--ar:${cover.width}/${cover.height}`}>
+          <span class="thumbs">
             <Photo
               photo={cover}
               sizes={THUMB}
               priority={!backdrop && i < 4}
               class="thumb"
             />
-            {more.map((p) => (
-              <Photo photo={p} sizes={THUMB} class="thumb extra" />
-            ))}
+            <span class="extras">
+              {more.map((p) => (
+                <Photo photo={p} sizes={EXTRA} class="extra" />
+              ))}
+            </span>
           </span>
           <h2 class="name">{gallery.title}</h2>
           <span class="meta regular">
@@ -96,22 +99,28 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
   .thumbs {
     grid-column: 3;
     grid-row: 1;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--gap);
-    align-items: start;
+    position: relative;
     z-index: 1;
   }
-  /* Every thumb takes the cover's shape, so hovering never changes the row's height. */
   .thumbs :global(.thumb) {
     width: 100%;
     height: auto;
-    aspect-ratio: var(--ar) !important;
-    object-fit: cover;
     background: var(--placeholder);
   }
-  .thumbs :global(.extra) {
+  /* Extras take the cover's height, in their own shape, so the row never grows. */
+  .extras {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% + var(--gap));
     display: none;
+    gap: var(--gap);
+  }
+  .extras :global(.extra) {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    background: var(--placeholder);
   }
   .name {
     grid-column: 4 / span 2;
@@ -123,12 +132,8 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
     grid-row: 1;
   }
   @media (hover: hover) and (orientation: landscape) {
-    .link:hover .thumbs {
-      grid-column: 3 / span 4;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .link:hover :global(.extra) {
-      display: block;
+    .link:hover .extras {
+      display: flex;
     }
     .link:hover .name,
     .link:hover .meta {

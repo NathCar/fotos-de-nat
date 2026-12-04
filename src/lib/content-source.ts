@@ -56,15 +56,24 @@ async function resolvePhotos(entry: Entry): Promise<Photo[]> {
   });
 }
 
+function findPhoto(
+  entry: Entry,
+  photos: Photo[],
+  field: string,
+  name: string,
+): Photo {
+  const photo = photos.find((p) => p.name === name);
+  if (!photo)
+    throw new Error(
+      `Gallery "${entry.id}": ${field} "${name}" is not one of its photos.`,
+    );
+  return photo;
+}
+
 function coverIndex(entry: Entry, photos: Photo[]): number | undefined {
   const { cover } = entry.data;
   if (!cover) return undefined;
-  const i = photos.findIndex((p) => p.name === cover);
-  if (i === -1)
-    throw new Error(
-      `Gallery "${entry.id}": cover "${cover}" is not one of its photos.`,
-    );
-  return i + 1;
+  return photos.indexOf(findPhoto(entry, photos, "cover", cover)) + 1;
 }
 
 async function toGallery(entry: Entry): Promise<Gallery> {
@@ -78,6 +87,9 @@ async function toGallery(entry: Entry): Promise<Gallery> {
     intro,
     template,
     cover: coverIndex(entry, photos),
+    preview: entry.data.preview?.map((name) =>
+      findPhoto(entry, photos, "preview photo", name),
+    ),
     photos,
   };
 }
