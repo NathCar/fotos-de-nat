@@ -10,7 +10,7 @@ export function initStrip(root: HTMLElement): void {
   );
   let frame = 0;
 
-  // The row scrolls sideways on wide screens and down on phones; photos grow along the other axis.
+  // Phones scroll the row vertically, so photos grow sideways instead.
   const axis = () =>
     portraitScreen.matches
       ? ({

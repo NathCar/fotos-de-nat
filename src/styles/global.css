@@ -76,7 +76,6 @@ a {
   outline-offset: 3px;
 }
 
-/* A fixed bottom row on the 12-column grid, shared by the nav and page bars. */
 .bar {
   position: fixed;
   left: 0;
