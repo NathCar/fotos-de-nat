@@ -1,23 +1,11 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Photo from "../../components/Photo.astro";
+import GalleryIndex from "../../components/galleries/GalleryIndex.astro";
 import { getGalleries } from "../../lib/content-source";
-import { coverPhoto } from "../../lib/cover";
-import { galleryUrl } from "../../lib/routes";
 import { ogImage } from "../../lib/og-image";
 import { SITE } from "../../site.config";
 
 const galleries = await getGalleries();
-const THUMB = "(orientation: portrait) 30vw, 9vw";
-
-const rows = galleries.map((g) => {
-  const cover = coverPhoto(g);
-  return {
-    gallery: g,
-    cover,
-    more: g.photos.filter((p) => p !== cover).slice(0, 3),
-  };
-});
 ---
 
 <BaseLayout
@@ -26,129 +14,5 @@ const rows = galleries.map((g) => {
   image={ogImage(galleries[0])}
   current="galleries"
 >
-  <ol class="index">
-    {
-      rows.map(({ gallery, cover, more }, i) => (
-        <li class="entry">
-          <a class="link" href={galleryUrl(gallery)}>
-            <span class="num regular" aria-hidden="true">
-              ( {String(gallery.number).padStart(2, "0")}. )
-            </span>
-            <span class="thumbs">
-              <Photo
-                photo={cover}
-                sizes={THUMB}
-                priority={i < 4}
-                class="thumb"
-              />
-              {more.map((p) => (
-                <Photo photo={p} sizes={THUMB} class="thumb extra" />
-              ))}
-            </span>
-            <h2 class="name">{gallery.title}</h2>
-            <span class="meta regular">
-              {gallery.photos.length} photos
-              {gallery.filmStock && <> · {gallery.filmStock}</>}
-            </span>
-          </a>
-        </li>
-      ))
-    }
-  </ol>
+  <GalleryIndex />
 </BaseLayout>
-
-<style>
-  .index {
-    list-style: none;
-    height: 100dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: var(--gap);
-    padding: var(--ms) var(--ms) calc(var(--nav) + var(--ms) * 2);
-  }
-  /* Keeps the list bottom-aligned when it is shorter than the screen. */
-  .index::after {
-    content: "";
-    flex: 1 0 0;
-  }
-
-  .link {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--gap);
-    align-items: start;
-    color: var(--dim);
-  }
-  .link:hover,
-  .link:focus-visible {
-    color: var(--ink);
-  }
-  .num {
-    grid-column: 2;
-  }
-  .thumbs {
-    grid-column: 3;
-    grid-row: 1;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--gap);
-    align-items: start;
-    z-index: 1;
-  }
-  .thumbs :global(.thumb) {
-    width: 100%;
-    height: auto;
-    background: var(--placeholder);
-  }
-  .thumbs :global(.extra) {
-    display: none;
-  }
-  .name {
-    grid-column: 4 / span 2;
-    grid-row: 1;
-    color: var(--ink);
-  }
-  .meta {
-    grid-column: 6 / span 2;
-    grid-row: 1;
-  }
-  @media (hover: hover) and (orientation: landscape) {
-    .link:hover .thumbs {
-      grid-column: 3 / span 4;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .link:hover :global(.extra) {
-      display: block;
-    }
-    .link:hover .name,
-    .link:hover .meta {
-      visibility: hidden;
-    }
-  }
-
-  @media (orientation: portrait) {
-    .index {
-      padding-bottom: calc(var(--nav) + var(--ms) * 3);
-    }
-    .link {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      color: var(--dim);
-    }
-    .num {
-      grid-column: 1;
-    }
-    .thumbs {
-      grid-column: 2 / span 2;
-    }
-    .name {
-      grid-column: 4 / span 3;
-      color: var(--dim);
-      font-weight: 400;
-    }
-    .meta {
-      display: none;
-    }
-  }
-</style>

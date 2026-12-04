@@ -103,8 +103,8 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 | URL                 | Shows                                                                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                 | Home. A grid of small photos picked in `home.yaml`, and a row of gallery covers behind it. Click the empty space to switch between them. |
-| `/galleries`        | Every gallery, newest number first, with its cover. Hover a cover to see more of its photos.                                             |
-| `/galleries/<slug>` | One gallery, laid out with its template. **Info +** shows the `intro` and `filmStock`.                                                   |
+| `/galleries`        | Every gallery, number 1 at the top. Hover a cover to see 3 more photos of the same shape.                                                |
+| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers). **Info +** shows the `intro` and `filmStock`.                              |
 
 The navigation sits at the bottom of every page. On phones it's centred and inverts
 its colour over photos so it stays readable.
@@ -210,7 +210,9 @@ photos:
   it stays the same until the list gets longer or shorter. Reordering moves photos
   between the same spots.
 - Clicking a photo on the home page opens the gallery it's listed under.
-- Each gallery's `cover` is used in the row of covers and on the galleries index.
+- Each gallery's `cover` is used in the row of covers and on the galleries index. A
+  cover needs at least 3 other photos of the same shape (landscape or portrait) for the
+  hover preview; if it hasn't got them, the first photo that has is used instead.
 
 ## Gallery config reference
 

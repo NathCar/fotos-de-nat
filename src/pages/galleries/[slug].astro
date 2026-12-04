@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import GalleryInfo from "../../components/GalleryInfo.astro";
+import GalleryIndex from "../../components/galleries/GalleryIndex.astro";
 import { TEMPLATES } from "../../templates";
 import { getGalleries } from "../../lib/content-source";
 import { galleryName } from "../../lib/gallery-name";
@@ -26,6 +27,14 @@ const Template = TEMPLATES[gallery.template];
   image={ogImage(gallery)}
   current="galleries"
 >
-  <Template gallery={gallery} />
+  <GalleryIndex backdrop />
+  <div class="gallery"><Template gallery={gallery} /></div>
   <GalleryInfo gallery={gallery} />
 </BaseLayout>
+
+<style>
+  .gallery {
+    position: relative;
+    z-index: 1;
+  }
+</style>
