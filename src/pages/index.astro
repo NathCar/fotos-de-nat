@@ -1,24 +1,75 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import GalleryView from "../components/GalleryView.astro";
+import OverviewGrid from "../home/OverviewGrid.astro";
+import FeaturedRow from "../home/FeaturedRow.astro";
+import Intro from "../home/Intro.astro";
 import { getGalleries } from "../lib/content-source";
+import { getHomePhotos } from "../lib/home";
 import { ogImage } from "../lib/og-image";
 import { SITE } from "../site.config";
 
 const galleries = await getGalleries();
-const first = galleries[0];
-
-if (!first) {
-  throw new Error(
-    "No galleries found. Add a YAML file under src/content/galleries/.",
-  );
-}
+const photos = await getHomePhotos();
 ---
 
 <BaseLayout
   title={`${SITE.name} — ${SITE.tagline}`}
-  description={first.intro ?? SITE.description}
-  image={ogImage(first)}
+  description={SITE.description}
+  image={ogImage(galleries[0])}
+  current="home"
 >
-  <GalleryView galleries={galleries} gallery={first} />
+  <Intro />
+  <h1 class="visually-hidden">{SITE.name}</h1>
+  <div class="home" data-home>
+    <OverviewGrid items={photos} />
+    <FeaturedRow gallery={galleries.at(-1)!} />
+  </div>
+
+  <a slot="nav" class="nav-title home-title" data-nav-title aria-live="polite"
+  ></a>
 </BaseLayout>
+
+<script>
+  import { initHome } from "../home/home";
+  const root = document.querySelector<HTMLElement>("[data-home]");
+  if (root) initHome(root);
+</script>
+
+<style>
+  .home {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  /* Without JS both layers stack as plain scrolling content. */
+  .home:not([data-enhanced]) {
+    overflow-y: auto;
+  }
+  .home[data-enhanced] :global(.layer) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.1;
+    filter: grayscale(1);
+    cursor: pointer;
+    transition:
+      opacity var(--speed) var(--ease),
+      filter var(--speed) var(--ease),
+      transform var(--speed) var(--ease);
+  }
+  .home[data-enhanced] :global(.layer.active) {
+    z-index: 2;
+    opacity: 1;
+    filter: none;
+    cursor: auto;
+  }
+  :global(.site-nav .nav-title.home-title) {
+    grid-column: 9 / span 4;
+    text-align: right;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home[data-enhanced] :global(.layer) {
+      transition: none;
+    }
+  }
+</style>

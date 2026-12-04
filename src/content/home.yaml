@@ -1,0 +1,46 @@
+# Photos on the home page, in order. Each is gallery/photo:
+# the gallery's YAML filename, then a photo name from its photos list.
+# The layout is worked out from the order, so it stays the same until this list changes.
+photos:
+  - argentina/IMG_3058
+  - colombia/IMG_3100
+  - greece/IMG_4877
+  - nicaragua/IMG_4033
+  - le-sud/IMG_3230
+  - mexico/IMG_4028
+  - black-and-white/4f0c6f6f-8987-4a2a-a897-d0d95f1b362b
+  - vietnam/IMG_7546
+  - the-uk/IMG_3251
+  - japan/DSCF6018
+  - argentina/IMG_3044
+  - colombia/IMG_3070
+  - greece/IMG_4862
+  - nicaragua/IMG_4049
+  - le-sud/IMG_3235
+  - mexico/IMG_3991
+  - black-and-white/8be59c4e-c876-4322-94c9-fcb9bcf85e2e
+  - vietnam/IMG_7549
+  - the-uk/IMG_3250
+  - japan/DSCF6141
+  - argentina/IMG_3069
+  - colombia/IMG_3081
+  - greece/IMG_4867
+  - nicaragua/IMG_4047
+  - le-sud/IMG_3239
+  - mexico/IMG_4014
+  - black-and-white/ea735d2f-bda5-471e-8bf6-16103938a8c5
+  - vietnam/IMG_7550
+  - the-uk/IMG_3252
+  - japan/DSCF5867
+  - argentina/IMG_3063
+  - colombia/IMG_3088
+  - nicaragua/IMG_4054
+  - mexico/IMG_4015
+  - vietnam/IMG_7563
+  - japan/DSCF6245
+  - argentina/IMG_3062
+  - colombia/IMG_3104
+  - mexico/IMG_4021
+  - vietnam/IMG_7561
+  - japan/DSCF5948
+  - japan/DSCF6248

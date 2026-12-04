@@ -1,0 +1,47 @@
+---
+import type { Gallery } from "../lib/types";
+
+interface Props {
+  gallery: Gallery;
+}
+
+const { gallery } = Astro.props;
+---
+
+<div class="bar gallery-info">
+  <h1 class="title">{gallery.title}</h1>
+</div>
+
+<style>
+  .gallery-info {
+    z-index: 21;
+  }
+  .title {
+    grid-column: 5 / span 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (orientation: portrait) {
+    .gallery-info {
+      top: 0;
+      bottom: auto;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      padding-top: 10ch;
+      font-size: max(13px, calc(var(--fs) * 1.25));
+      color: #fff;
+      mix-blend-mode: exclusion;
+    }
+    .title {
+      grid-column: 1;
+    }
+    .title::before {
+      content: "( ";
+    }
+    .title::after {
+      content: " )";
+    }
+  }
+</style>

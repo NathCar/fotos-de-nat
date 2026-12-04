@@ -20,7 +20,7 @@ const { width, height } = photo;
 
 const longEdgeScale = Math.min(1, MAX_EDGE / Math.max(width, height));
 const maxWidth = Math.round(width * longEdgeScale);
-const widths = [...new Set([480, 800, 1200, 1600, maxWidth])]
+const widths = [...new Set([240, 480, 800, 1200, 1600, maxWidth])]
   .filter((w) => w <= maxWidth)
   .sort((a, b) => a - b);
 const srcset = widths.map((w) => `${photoUrl(photo, w)} ${w}w`).join(", ");

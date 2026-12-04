@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import GalleryIndex from "../../components/galleries/GalleryIndex.astro";
+import { getGalleries } from "../../lib/content-source";
+import { ogImage } from "../../lib/og-image";
+import { SITE } from "../../site.config";
+
+const galleries = await getGalleries();
+---
+
+<BaseLayout
+  title={`Galleries — ${SITE.name}`}
+  description={SITE.description}
+  image={ogImage(galleries[0])}
+  current="galleries"
+>
+  <GalleryIndex />
+</BaseLayout>

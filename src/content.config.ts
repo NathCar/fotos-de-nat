@@ -17,11 +17,24 @@ const galleries = defineCollection({
     title: z.string(),
     filmStock: z.string().optional(),
     intro: z.string().optional(),
-    template: z.enum(TEMPLATE_NAMES).default("carousel"),
+    template: z.enum(TEMPLATE_NAMES).default("strip"),
     folder: z.string().optional(),
     cover: z.string().optional(),
     photos: z.array(photoRef).min(1).optional(),
   }),
 });
 
-export const collections = { galleries };
+const home = defineCollection({
+  loader: glob({ pattern: "home.yaml", base: "./src/content" }),
+  schema: z.object({
+    photos: z
+      .array(
+        z
+          .string()
+          .regex(/^[^/\s]+\/[^/\s]+$/, 'Write each photo as "gallery/photo".'),
+      )
+      .min(1),
+  }),
+});
+
+export const collections = { galleries, home };

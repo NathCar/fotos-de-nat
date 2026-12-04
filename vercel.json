@@ -3,7 +3,7 @@
   "redirects": [
     {
       "source": "/galleries/01-argentina",
-      "destination": "/",
+      "destination": "/galleries/argentina",
       "permanent": true
     },
     {

@@ -1,0 +1,46 @@
+---
+import { SITE } from "../site.config";
+---
+
+<script is:inline>
+  // Runs before the intro is parsed, so a repeat visit never flashes it.
+  try {
+    if (sessionStorage.getItem("intro-seen"))
+      document.documentElement.classList.add("intro-seen");
+    sessionStorage.setItem("intro-seen", "1");
+  } catch {}
+</script>
+
+<div class="intro" aria-hidden="true">{SITE.name}</div>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    background: var(--paper);
+    -webkit-backdrop-filter: grayscale(1);
+    backdrop-filter: grayscale(1);
+    font-size: clamp(calc(var(--fs) * 2), 1vw, 1.5rem);
+    animation:
+      intro-dim var(--speed) linear 1s forwards,
+      intro-out var(--speed) var(--ease) 2s forwards;
+  }
+  :global(.intro-seen) .intro {
+    display: none;
+  }
+
+  @keyframes intro-dim {
+    to {
+      background-color: var(--overlay);
+    }
+  }
+  @keyframes intro-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+</style>

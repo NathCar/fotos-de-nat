@@ -1,0 +1,84 @@
+---
+import { SITE } from "../../site.config";
+import { GALLERIES_URL } from "../../lib/routes";
+
+interface Props {
+  current?: "home" | "galleries";
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="bar site-nav" aria-label="Site" data-nav>
+  <a
+    class:list={["nav-item nav-home", { on: current === "home" }]}
+    href="/"
+    aria-current={current === "home" ? "page" : undefined}>{SITE.name}</a
+  >
+  <a
+    class:list={["nav-item nav-galleries", { on: current === "galleries" }]}
+    href={GALLERIES_URL}
+    aria-current={current === "galleries" ? "page" : undefined}>Galleries</a
+  >
+  <slot />
+</nav>
+
+<style>
+  .nav-item {
+    color: var(--dim);
+    transition: color 0.2s;
+  }
+  .nav-item:hover,
+  .nav-item.on {
+    color: var(--ink);
+  }
+  .nav-home {
+    grid-column: 1 / span 2;
+  }
+  .nav-galleries {
+    grid-column: 3 / span 2;
+  }
+  .site-nav :global(.nav-title) {
+    grid-column: 5 / span 2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-nav :global(.nav-extra) {
+    grid-column: 7 / span 6;
+  }
+
+  /* White under `exclusion` reads as black on white and inverts over photos. */
+  @media (orientation: portrait) {
+    .site-nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      justify-items: center;
+      font-size: max(13px, calc(var(--fs) * 1.25));
+      mix-blend-mode: exclusion;
+      color: #fff;
+    }
+    .nav-item {
+      color: #898989;
+    }
+    .nav-item:hover,
+    .nav-item.on {
+      color: #fff;
+    }
+    .nav-galleries {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .nav-home {
+      grid-column: 2;
+      grid-row: 1;
+      white-space: nowrap;
+    }
+    .site-nav :global(.nav-title) {
+      display: none;
+    }
+    .site-nav :global(.nav-extra) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+</style>

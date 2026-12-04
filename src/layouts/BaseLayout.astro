@@ -1,5 +1,7 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
+import SiteNav from "../components/nav/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import { SITE } from "../site.config";
 import Analytics from "@vercel/analytics/astro";
 import "../styles/global.css";
@@ -8,9 +10,10 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  current?: "home" | "galleries";
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, current } = Astro.props;
 ---
 
 <!doctype html>
@@ -20,7 +23,13 @@ const { title, description, image } = Astro.props;
     <Analytics />
   </head>
   <body>
-    <slot />
+    <main>
+      <slot />
+    </main>
+    <SiteNav current={current}>
+      <slot name="nav" />
+    </SiteNav>
+    <SiteFooter />
     <script>
       import "../scripts/protect-photos";
     </script>

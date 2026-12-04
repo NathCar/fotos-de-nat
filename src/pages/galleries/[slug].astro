@@ -1,7 +1,9 @@
 ---
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import GalleryView from "../../components/GalleryView.astro";
+import GalleryInfo from "../../components/GalleryInfo.astro";
+import GalleryIndex from "../../components/galleries/GalleryIndex.astro";
+import { TEMPLATES } from "../../templates";
 import { getGalleries } from "../../lib/content-source";
 import { galleryName } from "../../lib/gallery-name";
 import { ogImage } from "../../lib/og-image";
@@ -9,13 +11,14 @@ import { SITE } from "../../site.config";
 
 export const getStaticPaths = (async () => {
   const galleries = await getGalleries();
-  return galleries.slice(1).map((gallery) => ({
+  return galleries.map((gallery) => ({
     params: { slug: gallery.slug },
-    props: { gallery, galleries },
+    props: { gallery },
   }));
 }) satisfies GetStaticPaths;
 
-const { gallery, galleries } = Astro.props;
+const { gallery } = Astro.props;
+const Template = TEMPLATES[gallery.template];
 ---
 
 <BaseLayout
@@ -23,5 +26,14 @@ const { gallery, galleries } = Astro.props;
   description={gallery.intro ?? `${SITE.tagline} from ${gallery.title}.`}
   image={ogImage(gallery)}
 >
-  <GalleryView galleries={galleries} gallery={gallery} />
+  <GalleryIndex backdrop />
+  <div class="gallery"><Template gallery={gallery} /></div>
+  <GalleryInfo gallery={gallery} />
 </BaseLayout>
+
+<style>
+  .gallery {
+    position: relative;
+    z-index: 1;
+  }
+</style>
