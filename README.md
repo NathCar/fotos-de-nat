@@ -100,11 +100,11 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 ## Pages
 
-| URL                 | Shows                                                                                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | Home. A grid of small photos picked in `home.yaml`, and the latest gallery's photos behind it. Click the empty space to switch between them. |
-| `/galleries`        | Every gallery, number 1 at the top. Hover a cover to see 3 more photos of the same shape.                                                    |
-| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                                                |
+| URL                 | Shows                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Home. A grid of small photos picked in `home.yaml`, over a greyed-out random selection of photos from every gallery.         |
+| `/galleries`        | Every gallery, number 1 at the top, over the greyed-out home grid (on computers). Hover a cover to see 3 more of its photos. |
+| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                                |
 
 The navigation sits at the bottom of every page. On phones it's centred and inverts
 its colour over photos so it stays readable.
@@ -165,6 +165,7 @@ title: Japan # shown under the photos and in the page title
 intro: Two weeks in Tokyo and Kyoto. # description for search engines and link previews
 template: strip # layout; defaults to strip
 cover: IMG_1240 # cover photo; defaults to the first one
+preview: [IMG_1234, IMG_1251] # up to 3 photos shown on hover in the galleries index
 photos: # which photos, in order; defaults to all, shuffled
   - IMG_1234
   - IMG_1240
@@ -206,13 +207,52 @@ photos:
 
 - **Add, remove or reorder photos:** edit the list and push. The photo must be one of
   the gallery's photos.
-- **The layout** (where each photo sits) is worked out from the number of photos, so
-  it stays the same until the list gets longer or shorter. Reordering moves photos
-  between the same spots.
+- **Where each photo goes:** photos fill the staircase in list order. Open the home
+  page with `?guide` at the end of the address (for example `fotosdenat.com/?guide`)
+  to see a label on every photo with its number, its `[column, row]` and its name.
+- **Put a photo in an exact spot:** write it with `at: [column, row]`. Columns run
+  1–12 across the computer screen, rows 1 and up from the top. The other photos fill
+  the remaining staircase spots in order, skipping the ones you've taken.
+
+  ```yaml
+  photos:
+    - photo: japan/DSCF6018
+      at: [12, 1]
+    - argentina/IMG_3058
+  ```
+
+  Two photos can't share a spot; the build stops and says which one. Fixed spots only
+  apply on computers: phones use a narrower 4-column staircase in list order.
+
 - Clicking a photo on the home page opens the gallery it's listed under.
-- Each gallery's `cover` is used on the galleries index and in link previews. A
-  cover needs at least 3 other photos of the same shape (landscape or portrait) for the
-  hover preview; if it hasn't got them, the first photo that has is used instead.
+- Behind the grid sits a greyed-out random selection of photos from every gallery. It's
+  decoration only: nothing happens when you click it, and it changes on every visit.
+
+### Pages stacked like nicotherin
+
+On computers each page keeps the previous one greyed out behind it: the home grid
+behind the galleries list, and the galleries list behind a gallery. Moving between
+them crossfades, and each greyed-out page stays scrolled where you left it. Phones
+show only the current page. The crossfade needs Chrome, Edge or Safari 18+;
+Firefox switches pages without it.
+
+## Change the galleries index
+
+- **Order of galleries:** change their `number` values. 01 sits at the top.
+- **Cover:** set `cover` in the gallery's YAML to a photo name.
+- **Hover preview:** set `preview` to up to 3 photo names. They show beside the cover,
+  at the cover's height, so the row never changes size. Left out, the next photos in
+  the gallery are used.
+
+```yaml
+cover: IMG_3100
+preview:
+  - IMG_3070
+  - IMG_3081
+  - IMG_3092
+```
+
+- **Order of photos inside a gallery:** the order of its `photos` list.
 
 ## Gallery config reference
 
@@ -230,6 +270,7 @@ photos:
 | `intro`     | The page description for search engines and link previews.    | "Film Photography from Japan.", built from the site `tagline` and title |
 | `template`  | How the photos are laid out. See [Templates](#templates).     | `strip`                                                                 |
 | `cover`     | The gallery's cover in the galleries index and link previews. | The first photo                                                         |
+| `preview`   | Up to 3 photos shown beside the cover on hover.               | The next photos after the cover                                         |
 | `photos`    | Which photos to show, in this order.                          | Every photo in the folder, in random order, reshuffled on each deploy   |
 | `folder`    | The Cloudinary folder to read photos from.                    | The filename without `.yaml`                                            |
 | `filmStock` | Shown on the galleries index.                                 | Not shown                                                               |
@@ -441,11 +482,12 @@ src/
   home/
     OverviewGrid.astro        the home page's grid of small photos
     overview-layout.ts        where each of those photos sits
-    FeaturedRow.astro         the latest gallery's photos, behind the grid
+    HomeBackdrop.astro        the random greyed-out photos behind the grid
     Intro.astro               the site name shown on the first visit
-    home.ts                   switching layers, zoom, hover titles
+    home.ts                   zoom and hover titles
   components/
     Photo.astro               one protected, responsive photo
+    RememberScroll.astro      keeps a page's scroll for when it's shown greyed out
     nav/SiteNav.astro         the bottom navigation
     GalleryInfo.astro         a gallery's title
     BaseHead.astro            title, description, link-preview tags

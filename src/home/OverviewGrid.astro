@@ -2,18 +2,30 @@
 import Photo from "../components/Photo.astro";
 import type { HomePhoto } from "../lib/home";
 import { galleryUrl } from "../lib/routes";
+import RememberScroll from "../components/RememberScroll.astro";
 import { overviewLayout } from "./overview-layout";
 
 interface Props {
   items: HomePhoto[];
+  /** Shown greyed out behind the galleries index. */
+  backdrop?: boolean;
 }
 
-const { items } = Astro.props;
-const wide = overviewLayout(items.length, 12);
+const { items, backdrop = false } = Astro.props;
+const wide = overviewLayout(
+  items.length,
+  12,
+  items.map((item) => item.at),
+);
 const narrow = overviewLayout(items.length, 4);
 ---
 
-<div class="layer overview" data-layer="overview" data-overview>
+<div
+  class:list={["overview", { "backdrop wide-only": backdrop }]}
+  data-overview={backdrop ? undefined : ""}
+  aria-hidden={backdrop ? "true" : undefined}
+  inert={backdrop}
+>
   <ul class="grid">
     {
       items.map(({ photo, gallery }, i) => (
@@ -27,6 +39,7 @@ const narrow = overviewLayout(items.length, 4);
             `--mr:${narrow[i].row}`,
             `--ma:${narrow[i].align}`,
           ].join(";")}
+          data-guide={`${i + 1}. [${wide[i].col}, ${wide[i].row}] ${gallery.slug}/${photo.name}`}
         >
           <a
             href={galleryUrl(gallery)}
@@ -35,7 +48,7 @@ const narrow = overviewLayout(items.length, 4);
           >
             <Photo
               photo={photo}
-              priority={i < 12}
+              priority={!backdrop && i < 12}
               sizes="(orientation: portrait) 25vw, 9vw"
               class="grid-photo"
             />
@@ -45,9 +58,33 @@ const narrow = overviewLayout(items.length, 4);
     }
   </ul>
 </div>
+<RememberScroll name="home" />
+
+<script>
+  // ?guide labels each photo with its place, for editing home.yaml.
+  if (new URLSearchParams(location.search).has("guide"))
+    document.documentElement.classList.add("guide");
+</script>
 
 <style>
+  :global(.guide) .block {
+    position: relative;
+  }
+  :global(.guide) .block::after {
+    content: attr(data-guide);
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 2px 4px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 10px;
+    font-weight: 400;
+    pointer-events: none;
+    white-space: nowrap;
+  }
   .overview {
+    height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
     transform-origin: 0 0;

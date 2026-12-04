@@ -1,6 +1,9 @@
 # Photos on the home page, in order. Each is gallery/photo:
 # the gallery's YAML filename, then a photo name from its photos list.
-# The layout is worked out from the order, so it stays the same until this list changes.
+# They fill the staircase in order. To put one in an exact spot, write it as:
+#   - photo: japan/DSCF6018
+#     at: [12, 1] # [column 1-12, row]
+# Open the home page with ?guide to see every photo's spot.
 photos:
   - argentina/IMG_3058
   - colombia/IMG_3100

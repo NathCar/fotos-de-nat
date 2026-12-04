@@ -4,7 +4,7 @@ export interface Cell {
   align: "start" | "center" | "end";
 }
 
-interface Point {
+export interface Point {
   col: number;
   row: number;
 }
@@ -97,12 +97,7 @@ function opening(cols: number): Point[] {
   return out;
 }
 
-/**
- * Lays photos out like a staircase drawing: a V across the top, then a
- * staircase out to an edge, two staircases that meet in the middle, and so on. Every photo touches one placed before it.
- */
-export function overviewLayout(count: number, cols: number, seed = 7): Cell[] {
-  if (count === 0) return [];
+function staircase(count: number, cols: number, seed: number): Point[] {
   const random = seeded(seed);
   const path = opening(cols);
   let from = path.reduce((low, p) => (p.row > low.row ? p : low));
@@ -118,9 +113,33 @@ export function overviewLayout(count: number, cols: number, seed = 7): Cell[] {
     from = a.row >= b.row ? a : b;
     edge = from.col - 1 > cols - from.col ? 1 : cols;
   }
-  const cells = path.slice(0, count);
+  return path;
+}
 
-  const taken = new Set(cells.map((c) => `${c.col},${c.row}`));
+/**
+ * Lays photos out like a staircase drawing: a V across the top, then a
+ * staircase out to an edge, two staircases that meet in the middle, and so on.
+ * A photo with a `pin` goes exactly there; the rest fill the staircase in order.
+ */
+export function overviewLayout(
+  count: number,
+  cols: number,
+  pins: (Point | undefined)[] = [],
+  seed = 7,
+): Cell[] {
+  if (count === 0) return [];
+  const key = (p: Point) => `${p.col},${p.row}`;
+  const pinned = new Set(pins.filter((p) => p !== undefined).map(key));
+  const free = staircase(count + pinned.size, cols, seed).filter(
+    (p) => !pinned.has(key(p)),
+  );
+  let next = 0;
+  const cells = Array.from(
+    { length: count },
+    (_, i) => pins[i] ?? free[next++],
+  );
+
+  const taken = new Set(cells.map(key));
   const touches = (c: Point, dr: number) =>
     [-1, 0, 1].some((dc) => taken.has(`${c.col + dc},${c.row + dr}`));
 

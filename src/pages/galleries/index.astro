@@ -1,11 +1,14 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import GalleryIndex from "../../components/galleries/GalleryIndex.astro";
+import OverviewGrid from "../../home/OverviewGrid.astro";
 import { getGalleries } from "../../lib/content-source";
+import { getHomePhotos } from "../../lib/home";
 import { ogImage } from "../../lib/og-image";
 import { SITE } from "../../site.config";
 
 const galleries = await getGalleries();
+const homePhotos = await getHomePhotos();
 ---
 
 <BaseLayout
@@ -14,5 +17,13 @@ const galleries = await getGalleries();
   image={ogImage(galleries[0])}
   current="galleries"
 >
-  <GalleryIndex />
+  <OverviewGrid items={homePhotos} backdrop />
+  <div class="front"><GalleryIndex /></div>
 </BaseLayout>
+
+<style>
+  .front {
+    position: relative;
+    z-index: 1;
+  }
+</style>

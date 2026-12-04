@@ -93,6 +93,24 @@ a {
   pointer-events: auto;
 }
 
+/* A page left behind, shown greyed out under the current one. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.1;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(root) {
+  animation-duration: var(--speed);
+  animation-timing-function: var(--ease);
+}
+
 .regular {
   font-weight: 400;
 }
@@ -113,10 +131,17 @@ a {
   :root {
     --nav: 56px;
   }
+  /* On phones a stacked page underneath only adds clutter. */
+  .backdrop.wide-only {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(root) {
+    animation: none;
   }
 }
