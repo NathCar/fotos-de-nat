@@ -2,13 +2,16 @@
 import Photo from "../components/Photo.astro";
 import type { HomePhoto } from "../lib/home";
 import { galleryUrl } from "../lib/routes";
+import RememberScroll from "../components/RememberScroll.astro";
 import { overviewLayout } from "./overview-layout";
 
 interface Props {
   items: HomePhoto[];
+  /** Shown greyed out behind the galleries index. */
+  backdrop?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, backdrop = false } = Astro.props;
 const wide = overviewLayout(
   items.length,
   12,
@@ -17,7 +20,12 @@ const wide = overviewLayout(
 const narrow = overviewLayout(items.length, 4);
 ---
 
-<div class="layer overview" data-layer="overview" data-overview>
+<div
+  class:list={["overview", { "backdrop wide-only": backdrop }]}
+  data-overview={backdrop ? undefined : ""}
+  aria-hidden={backdrop ? "true" : undefined}
+  inert={backdrop}
+>
   <ul class="grid">
     {
       items.map(({ photo, gallery }, i) => (
@@ -40,7 +48,7 @@ const narrow = overviewLayout(items.length, 4);
           >
             <Photo
               photo={photo}
-              priority={i < 12}
+              priority={!backdrop && i < 12}
               sizes="(orientation: portrait) 25vw, 9vw"
               class="grid-photo"
             />
@@ -50,6 +58,7 @@ const narrow = overviewLayout(items.length, 4);
     }
   </ul>
 </div>
+<RememberScroll name="home" />
 
 <script>
   // ?guide labels each photo with its place, for editing home.yaml.
@@ -75,6 +84,7 @@ const narrow = overviewLayout(items.length, 4);
     white-space: nowrap;
   }
   .overview {
+    height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
     transform-origin: 0 0;

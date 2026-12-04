@@ -100,11 +100,11 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 ## Pages
 
-| URL                 | Shows                                                                                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | Home. A grid of small photos picked in `home.yaml`, and the latest gallery's photos behind it. Click the empty space to switch between them. |
-| `/galleries`        | Every gallery, number 1 at the top. Hover a cover to see 3 more of its photos.                                                               |
-| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                                                |
+| URL                 | Shows                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Home. A grid of small photos picked in `home.yaml`, over a greyed-out random selection of photos from every gallery.         |
+| `/galleries`        | Every gallery, number 1 at the top, over the greyed-out home grid (on computers). Hover a cover to see 3 more of its photos. |
+| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                                |
 
 The navigation sits at the bottom of every page. On phones it's centred and inverts
 its colour over photos so it stays readable.
@@ -225,8 +225,16 @@ photos:
   apply on computers: phones use a narrower 4-column staircase in list order.
 
 - Clicking a photo on the home page opens the gallery it's listed under.
-- Behind the grid sit the photos of the gallery with the highest `number`, in that
-  gallery's own order.
+- Behind the grid sits a greyed-out random selection of photos from every gallery. It's
+  decoration only: nothing happens when you click it, and it changes on every visit.
+
+### Pages stacked like nicotherin
+
+On computers each page keeps the previous one greyed out behind it: the home grid
+behind the galleries list, and the galleries list behind a gallery. Moving between
+them crossfades, and each greyed-out page stays scrolled where you left it. Phones
+show only the current page. The crossfade needs Chrome, Edge or Safari 18+;
+Firefox switches pages without it.
 
 ## Change the galleries index
 
@@ -474,11 +482,12 @@ src/
   home/
     OverviewGrid.astro        the home page's grid of small photos
     overview-layout.ts        where each of those photos sits
-    FeaturedRow.astro         the latest gallery's photos, behind the grid
+    HomeBackdrop.astro        the random greyed-out photos behind the grid
     Intro.astro               the site name shown on the first visit
-    home.ts                   switching layers, zoom, hover titles
+    home.ts                   zoom and hover titles
   components/
     Photo.astro               one protected, responsive photo
+    RememberScroll.astro      keeps a page's scroll for when it's shown greyed out
     nav/SiteNav.astro         the bottom navigation
     GalleryInfo.astro         a gallery's title
     BaseHead.astro            title, description, link-preview tags
