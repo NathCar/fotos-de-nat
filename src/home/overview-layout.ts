@@ -4,10 +4,15 @@ export interface Cell {
   align: "start" | "center" | "end";
 }
 
-type Move = "across" | "diagonal" | "down";
+interface Point {
+  col: number;
+  row: number;
+}
 
-const ACROSS_CHANCE = 0.35;
+const ACROSS_CHANCE = 0.25;
+const DOWN_CHANCE = 0.15;
 const MAX_ACROSS = 2;
+const ARM_ACROSS_CHANCE = 0.3;
 
 /** Small seeded PRNG (mulberry32), so the same photos always get the same layout. */
 function seeded(seed: number): () => number {
@@ -21,77 +26,94 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** The moves for one edge-to-edge pass: `steps` sideways moves plus `downs` straight down. */
-function passMoves(
-  steps: number,
-  downs: number,
-  turning: boolean,
-  random: () => number,
-): Move[] {
-  const moves: Move[] = [];
+/** A single staircase from `from` (not included) down to the `edge` column. */
+function run(from: Point, edge: number, random: () => number): Point[] {
+  const dir = Math.sign(edge - from.col);
+  const out: Point[] = [];
+  let { col, row } = from;
   let across = 0;
-  for (let i = 0; i < steps; i++) {
-    // Coming off an edge, the cell beside the last photo is taken, so go down.
-    const canCross = !(turning && i === 0) && across < MAX_ACROSS;
-    const move = canCross && random() < ACROSS_CHANCE ? "across" : "diagonal";
+  let last = "";
+  while (col !== edge) {
+    const r = random();
+    // The first step is diagonal so it can't land on the cell beside `from`.
+    const move =
+      out.length > 0 && across < MAX_ACROSS && r < ACROSS_CHANCE
+        ? "across"
+        : out.length > 0 && last !== "down" && r > 1 - DOWN_CHANCE
+          ? "down"
+          : "diagonal";
+    if (move !== "down") col += dir;
+    if (move !== "across") row++;
     across = move === "across" ? across + 1 : 0;
-    moves.push(move);
+    last = move;
+    out.push({ col, row });
   }
-  let placed = 0;
-  for (let tries = 0; placed < downs && tries < 200; tries++) {
-    const at = 1 + Math.floor(random() * moves.length);
-    if (moves[at - 1] === "down" || moves[at] === "down") continue;
-    moves.splice(at, 0, "down");
-    placed++;
+  return out;
+}
+
+/** Two staircases that start on opposite edges of `row` and step inwards until they meet. */
+function vee(
+  row: number,
+  edge: number,
+  cols: number,
+  random: () => number,
+): [Point[], Point[]] {
+  const far = edge === 1 ? cols : 1;
+  const [da, db] = edge === 1 ? [1, -1] : [-1, 1];
+  let a = edge;
+  let b = far;
+  const near: Point[] = [{ col: a, row }];
+  const other: Point[] = [{ col: b, row }];
+  const gap = () => Math.abs(b - a);
+
+  while (gap() > 1) {
+    if (gap() > 3 && random() < ARM_ACROSS_CHANCE)
+      near.push({ col: (a += da), row });
+    if (gap() > 3 && random() < ARM_ACROSS_CHANCE)
+      other.push({ col: (b += db), row });
+    if (gap() <= 1) break;
+    row++;
+    near.push({ col: (a += da), row });
+    // Two apart, only one arm can step in; the other steps straight down.
+    if (gap() === 1) other.push({ col: b, row });
+    else other.push({ col: (b += db), row });
   }
-  return moves;
+  return [near, other];
 }
 
 /**
- * Lays photos out as one unbroken staircase: from the top-left corner to the
- * right edge, back to the left edge, and so on. Each photo touches the one
- * before it, beside it or at a corner.
+ * Lays photos out like a staircase drawing: a staircase from the top-left
+ * corner to the right edge, then two staircases that meet in the middle, then
+ * one out to an edge, and so on. Every photo touches one placed before it.
  */
 export function overviewLayout(count: number, cols: number, seed = 7): Cell[] {
   if (count === 0) return [];
   const random = seeded(seed);
-  const steps = cols - 1;
-  const passes = Math.max(1, Math.floor((count - 1) / Math.max(1, steps)));
-  const extra = Math.max(0, count - 1 - passes * steps);
+  const path: Point[] = [{ col: 1, row: 1 }];
+  let from = path[0];
+  let edge = cols;
 
-  const moves: Move[] = [];
-  for (let p = 0; p < passes; p++) {
-    const downs =
-      Math.floor((extra * (p + 1)) / passes) - Math.floor((extra * p) / passes);
-    moves.push(...passMoves(steps, downs, p > 0, random));
-  }
-
-  const path = [{ col: 1, row: 1 }];
-  let dir = 1;
-  for (const move of moves.slice(0, count - 1)) {
-    const last = path[path.length - 1];
-    if (move !== "down" && (last.col + dir < 1 || last.col + dir > cols))
-      dir = -dir;
-    path.push({
-      col: move === "down" ? last.col : last.col + dir,
-      row: move === "across" ? last.row : last.row + 1,
-    });
-  }
   while (path.length < count) {
-    const last = path[path.length - 1];
-    path.push({ col: last.col, row: last.row + 1 });
+    path.push(...run(from, edge, random));
+    const [near, far] = vee(path[path.length - 1].row + 1, edge, cols, random);
+    // The far arm is added from the meeting point outwards, so a cut-off arm still touches.
+    path.push(...near, ...[...far].reverse());
+    const a = near[near.length - 1];
+    const b = far[far.length - 1];
+    from = a.row >= b.row ? a : b;
+    edge = from.col - 1 > cols - from.col ? 1 : cols;
   }
+  const cells = path.slice(0, count);
 
-  // Each photo hugs the edge that meets its neighbour in the row above or below.
-  return path.map((cell, i) => {
-    const firstInRow = path[i - 1]?.row !== cell.row;
-    const lastInRow = path[i + 1]?.row !== cell.row;
-    const align =
-      firstInRow && !lastInRow
-        ? "start"
-        : lastInRow && !firstInRow
-          ? "end"
-          : "center";
-    return { ...cell, align };
+  const taken = new Set(cells.map((c) => `${c.col},${c.row}`));
+  const touches = (c: Point, dr: number) =>
+    [-1, 0, 1].some((dc) => taken.has(`${c.col + dc},${c.row + dr}`));
+
+  // Each photo hugs the edge of its row that meets its neighbours.
+  return cells.map((c) => {
+    const up = touches(c, -1);
+    const down = touches(c, 1);
+    const align = up && !down ? "start" : down && !up ? "end" : "center";
+    return { ...c, align };
   });
 }
