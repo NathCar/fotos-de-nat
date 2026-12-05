@@ -233,7 +233,8 @@ photos:
 On computers each page keeps the previous one greyed out behind it: the home grid
 behind the galleries list, and the galleries list behind a gallery. Moving between
 them crossfades, and each greyed-out page stays scrolled where you left it. Phones
-show only the current page. The crossfade needs Chrome, Edge or Safari 18+;
+show only the current page. Clicking the white space in a gallery fades back to
+the galleries list. The crossfade needs Chrome, Edge or Safari 18+;
 Firefox switches pages without it.
 
 ## Change the galleries index

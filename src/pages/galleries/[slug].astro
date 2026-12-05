@@ -27,9 +27,15 @@ const Template = TEMPLATES[gallery.template];
   image={ogImage(gallery)}
 >
   <GalleryIndex backdrop />
-  <div class="gallery"><Template gallery={gallery} /></div>
+  <div class="gallery" data-gallery><Template gallery={gallery} /></div>
   <GalleryInfo gallery={gallery} />
 </BaseLayout>
+
+<script>
+  import { leaveOnBlank } from "../../scripts/leave-on-blank";
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  if (gallery) leaveOnBlank(gallery);
+</script>
 
 <style>
   .gallery {
