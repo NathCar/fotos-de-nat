@@ -59,6 +59,11 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
 </ol>
 <RememberScroll name="galleries" />
 
+<script>
+  import { preloadOnHover } from "../../scripts/preload-gallery";
+  preloadOnHover(document.querySelectorAll(".index:not(.backdrop) .link"));
+</script>
+
 <style>
   .index {
     list-style: none;
