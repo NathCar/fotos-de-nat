@@ -21,7 +21,7 @@ const narrow = overviewLayout(items.length, 4);
 ---
 
 <div
-  class:list={["overview", { "backdrop wide-only": backdrop }]}
+  class:list={["overview", { backdrop }]}
   data-overview={backdrop ? undefined : ""}
   aria-hidden={backdrop ? "true" : undefined}
   inert={backdrop}
@@ -125,6 +125,9 @@ const narrow = overviewLayout(items.length, 4);
       grid-column: var(--mc);
       grid-row: var(--mr);
       align-self: var(--ma);
+    }
+    .block a {
+      pointer-events: none;
     }
   }
 

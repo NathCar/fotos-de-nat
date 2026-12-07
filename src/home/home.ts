@@ -56,8 +56,8 @@ export function initHome(root: HTMLElement): void {
   overview.addEventListener("click", (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>("a");
     const block = link?.closest<HTMLElement>(".block");
-    if (portraitScreen.matches) return;
     e.preventDefault();
+    if (portraitScreen.matches) return;
     if (zoomedOn) zoomOut();
     else if (block) zoomIn(block);
   });
