@@ -4,6 +4,7 @@ import { SITE } from "./src/site.config";
 
 export default defineConfig({
   site: SITE.url,
+  build: { inlineStylesheets: "always" },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: "viewport",

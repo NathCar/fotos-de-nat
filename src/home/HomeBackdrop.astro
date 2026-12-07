@@ -1,0 +1,98 @@
+---
+import Photo from "../components/Photo.astro";
+import type { Gallery } from "../lib/types";
+
+interface Props {
+  galleries: Gallery[];
+}
+
+const SHOWN = 10;
+const POOL = 40;
+
+const { galleries } = Astro.props;
+const all = galleries.flatMap((g) => g.photos);
+// A pool picked per deploy; the script below shows a fresh handful of it per visit.
+const pool = all
+  .map((photo) => ({ photo, key: Math.random() }))
+  .sort((a, b) => a.key - b.key)
+  .slice(0, POOL)
+  .map(({ photo }) => photo);
+---
+
+<div class="backdrop home-backdrop" aria-hidden="true" inert>
+  <ul class="row" data-shown={SHOWN}>
+    {
+      pool.map((photo, i) => {
+        const portrait = photo.height > photo.width;
+        return (
+          <li class={portrait ? "portrait" : "landscape"} hidden={i >= SHOWN}>
+            <Photo
+              photo={photo}
+              sizes={
+                portrait
+                  ? `${((40 * photo.width) / photo.height).toFixed(1)}vmin`
+                  : "30vmax"
+              }
+              class="bg-photo"
+            />
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<!-- Inline so the pick happens before the first paint and the hidden ones never load. -->
+<script is:inline>
+  (() => {
+    const row = document.currentScript.previousElementSibling.firstElementChild;
+    const items = Array.from(row.children);
+    const shown = Number(row.dataset.shown);
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    items.forEach((li, i) => (li.hidden = i >= shown));
+    row.append(...items);
+  })();
+</script>
+
+<style>
+  .row {
+    list-style: none;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap);
+    padding: var(--ms);
+    overflow: hidden;
+  }
+  .row li {
+    flex: 0 0 auto;
+  }
+  .row :global(.bg-photo) {
+    background: var(--placeholder);
+    max-width: none;
+  }
+  .portrait :global(.bg-photo) {
+    height: 40vmin;
+    width: auto;
+  }
+  .landscape :global(.bg-photo) {
+    width: 30vmax;
+    height: auto;
+  }
+
+  @media (orientation: portrait) {
+    .row {
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+    }
+    .portrait :global(.bg-photo) {
+      height: 40svh;
+    }
+    .landscape :global(.bg-photo) {
+      width: calc(100vw - 2 * var(--ms));
+    }
+  }
+</style>

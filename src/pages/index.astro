@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import OverviewGrid from "../home/OverviewGrid.astro";
-import FeaturedRow from "../home/FeaturedRow.astro";
+import HomeBackdrop from "../home/HomeBackdrop.astro";
 import Intro from "../home/Intro.astro";
 import { getGalleries } from "../lib/content-source";
 import { getHomePhotos } from "../lib/home";
@@ -20,9 +20,9 @@ const photos = await getHomePhotos();
 >
   <Intro />
   <h1 class="visually-hidden">{SITE.name}</h1>
+  <HomeBackdrop galleries={galleries} />
   <div class="home" data-home>
     <OverviewGrid items={photos} />
-    <FeaturedRow gallery={galleries.at(-1)!} />
   </div>
 
   <a slot="nav" class="nav-title home-title" data-nav-title aria-live="polite"
@@ -38,38 +38,12 @@ const photos = await getHomePhotos();
 <style>
   .home {
     position: relative;
+    z-index: 1;
     height: 100dvh;
     overflow: hidden;
-  }
-  /* Without JS both layers stack as plain scrolling content. */
-  .home:not([data-enhanced]) {
-    overflow-y: auto;
-  }
-  .home[data-enhanced] :global(.layer) {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    opacity: 0.1;
-    filter: grayscale(1);
-    cursor: pointer;
-    transition:
-      opacity var(--speed) var(--ease),
-      filter var(--speed) var(--ease),
-      transform var(--speed) var(--ease);
-  }
-  .home[data-enhanced] :global(.layer.active) {
-    z-index: 2;
-    opacity: 1;
-    filter: none;
-    cursor: auto;
   }
   :global(.site-nav .nav-title.home-title) {
     grid-column: 9 / span 4;
     text-align: right;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .home[data-enhanced] :global(.layer) {
-      transition: none;
-    }
   }
 </style>

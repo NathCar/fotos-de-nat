@@ -1,0 +1,27 @@
+---
+interface Props {
+  /** Shared by every copy of the same view, so a backdrop opens where the page was left. */
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<!-- Inline and right after its element, so the scroll is set before the first paint. -->
+<script is:inline data-scroll-key={name}>
+  (() => {
+    const script = document.currentScript;
+    const el = script.previousElementSibling;
+    const key = "scroll:" + script.dataset.scrollKey;
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved !== null) el.scrollTop = Number(saved);
+      if (!el.hasAttribute("inert"))
+        el.addEventListener(
+          "scroll",
+          () => sessionStorage.setItem(key, String(el.scrollTop)),
+          { passive: true },
+        );
+    } catch {}
+  })();
+</script>

@@ -1,36 +1,13 @@
-import { wheelSideways } from "../scripts/wheel-sideways";
-
-type LayerName = "overview" | "featured";
-
 const portraitScreen = matchMedia("(orientation: portrait)");
 const ZOOM = 0.4;
 const PORTRAIT_ZOOM = 0.7;
 
 export function initHome(root: HTMLElement): void {
-  const layers = new Map(
-    Array.from(root.querySelectorAll<HTMLElement>("[data-layer]")).map((el) => [
-      el.dataset.layer as LayerName,
-      el,
-    ]),
-  );
-  const overview = layers.get("overview");
-  const featuredRow = root.querySelector<HTMLElement>("[data-featured-row]");
+  const overview = root.querySelector<HTMLElement>("[data-overview]");
   const title = document.querySelector<HTMLAnchorElement>("[data-nav-title]");
   if (!overview || !title) return;
 
-  let active: LayerName = "overview";
   let zoomedOn: HTMLElement | null = null;
-
-  function show(name: LayerName): void {
-    active = name;
-    zoomOut();
-    for (const [key, el] of layers) {
-      const on = key === name;
-      el.classList.toggle("active", on);
-      el.inert = !on;
-    }
-    setTitle(null);
-  }
 
   function setTitle(link: HTMLAnchorElement | null): void {
     title!.textContent = link?.dataset.title ?? "";
@@ -76,64 +53,29 @@ export function initHome(root: HTMLElement): void {
     setTitle(null);
   }
 
-  // The greyed-out latest gallery sits under the grid; clicking one of its photos opens it.
-  function openLatestUnder(e: MouseEvent): boolean {
-    // The layer is inert, so hit-testing skips it; match by position instead.
-    const link = Array.from(
-      root.querySelectorAll<HTMLAnchorElement>("[data-featured] a"),
-    ).find((a) => {
-      const r = a.getBoundingClientRect();
-      return (
-        e.clientX >= r.left &&
-        e.clientX <= r.right &&
-        e.clientY >= r.top &&
-        e.clientY <= r.bottom
-      );
-    });
-    if (link) location.href = link.href;
-    return Boolean(link);
-  }
-
   overview.addEventListener("click", (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>("a");
     const block = link?.closest<HTMLElement>(".block");
-    if (portraitScreen.matches) {
-      if (!link && !openLatestUnder(e)) show("featured");
-      return;
-    }
+    if (portraitScreen.matches) return;
     e.preventDefault();
     if (zoomedOn) zoomOut();
     else if (block) zoomIn(block);
-    else if (!openLatestUnder(e)) show("featured");
   });
 
-  layers.get("featured")?.addEventListener("click", (e) => {
-    if (!(e.target as Element).closest("a")) show("overview");
+  overview.addEventListener("pointerover", (e) => {
+    if (zoomedOn) return;
+    setTitle((e.target as Element).closest<HTMLAnchorElement>("a[data-title]"));
   });
-
-  for (const layer of layers.values()) {
-    layer.addEventListener("pointerover", (e) => {
-      if (zoomedOn) return;
-      setTitle(
-        (e.target as Element).closest<HTMLAnchorElement>("a[data-title]"),
-      );
-    });
-    layer.addEventListener("pointerleave", () => {
-      if (!zoomedOn) setTitle(null);
-    });
-  }
+  overview.addEventListener("pointerleave", () => {
+    if (!zoomedOn) setTitle(null);
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (zoomedOn) zoomOut();
-    else if (active === "featured") show("overview");
+    zoomOut();
   });
 
   addEventListener("resize", zoomOut);
-  if (featuredRow) wheelSideways(featuredRow, () => portraitScreen.matches);
-
-  root.dataset.enhanced = "";
-  show("overview");
   if (document.readyState === "complete") preloadZoomed();
   else addEventListener("load", preloadZoomed, { once: true });
 }

@@ -3,6 +3,7 @@ import Photo from "../Photo.astro";
 import { getGalleries } from "../../lib/content-source";
 import { coverPhoto, previewPhotos } from "../../lib/cover";
 import { galleryUrl } from "../../lib/routes";
+import RememberScroll from "../RememberScroll.astro";
 
 interface Props {
   /** Shown greyed out behind an open gallery. */
@@ -11,6 +12,7 @@ interface Props {
 
 const { backdrop = false } = Astro.props;
 const THUMB = "(orientation: portrait) 30vw, 9vw";
+const EXTRA = "9vw";
 
 // The list is drawn bottom-up, so this puts the highest number by the nav.
 const rows = (await getGalleries()).toReversed().map((gallery) => ({
@@ -21,7 +23,7 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
 ---
 
 <ol
-  class:list={["index", { backdrop }]}
+  class:list={["index", { "backdrop wide-only": backdrop }]}
   aria-hidden={backdrop ? "true" : undefined}
   inert={backdrop}
 >
@@ -32,16 +34,18 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
           <span class="num regular" aria-hidden="true">
             ( {String(gallery.number).padStart(2, "0")}. )
           </span>
-          <span class="thumbs" style={`--ar:${cover.width}/${cover.height}`}>
+          <span class="thumbs">
             <Photo
               photo={cover}
               sizes={THUMB}
               priority={!backdrop && i < 4}
               class="thumb"
             />
-            {more.map((p) => (
-              <Photo photo={p} sizes={THUMB} class="thumb extra" />
-            ))}
+            <span class="extras">
+              {more.map((p) => (
+                <Photo photo={p} sizes={EXTRA} class="extra" />
+              ))}
+            </span>
           </span>
           <h2 class="name">{gallery.title}</h2>
           <span class="meta regular">
@@ -53,6 +57,12 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
     ))
   }
 </ol>
+<RememberScroll name="galleries" />
+
+<script>
+  import { preloadOnHover } from "../../scripts/preload-gallery";
+  preloadOnHover(document.querySelectorAll(".index:not(.backdrop) .link"));
+</script>
 
 <style>
   .index {
@@ -64,14 +74,6 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
     flex-direction: column-reverse;
     gap: var(--gap);
     padding: var(--ms) var(--ms) calc(var(--nav) + var(--ms) * 2);
-  }
-  .index.backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    opacity: 0.1;
-    filter: grayscale(1);
-    pointer-events: none;
   }
   /* Keeps the list bottom-aligned when it is shorter than the screen. */
   .index::after {
@@ -96,22 +98,29 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
   .thumbs {
     grid-column: 3;
     grid-row: 1;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--gap);
-    align-items: start;
+    position: relative;
     z-index: 1;
   }
-  /* Every thumb takes the cover's shape, so hovering never changes the row's height. */
   .thumbs :global(.thumb) {
     width: 100%;
     height: auto;
-    aspect-ratio: var(--ar) !important;
-    object-fit: cover;
     background: var(--placeholder);
   }
-  .thumbs :global(.extra) {
+  /* One column each, like the cover, so every portrait matches and every landscape matches. */
+  .extras {
+    position: absolute;
+    top: 0;
+    left: calc(100% + var(--gap));
+    width: calc(300% + 2 * var(--gap));
     display: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: start;
+  }
+  .extras :global(.extra) {
+    width: 100%;
+    height: auto;
+    background: var(--placeholder);
   }
   .name {
     grid-column: 4 / span 2;
@@ -123,12 +132,8 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
     grid-row: 1;
   }
   @media (hover: hover) and (orientation: landscape) {
-    .link:hover .thumbs {
-      grid-column: 3 / span 4;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .link:hover :global(.extra) {
-      display: block;
+    .link:hover .extras {
+      display: grid;
     }
     .link:hover .name,
     .link:hover .meta {
@@ -137,9 +142,6 @@ const rows = (await getGalleries()).toReversed().map((gallery) => ({
   }
 
   @media (orientation: portrait) {
-    .index.backdrop {
-      display: none;
-    }
     .index {
       padding-bottom: calc(var(--nav) + var(--ms) * 3);
     }
