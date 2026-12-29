@@ -64,21 +64,19 @@ const { current } = Astro.props;
     .nav-item.on {
       color: #fff;
     }
-    .nav-galleries {
+    .nav-home {
       grid-column: 1;
       grid-row: 1;
-    }
-    .nav-home {
-      grid-column: 2;
-      grid-row: 1;
+      justify-self: start;
       white-space: nowrap;
+    }
+    .nav-galleries {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
     }
     .site-nav :global(.nav-title) {
       display: none;
-    }
-    .site-nav :global(.nav-extra) {
-      grid-column: 3;
-      grid-row: 1;
     }
   }
 </style>
