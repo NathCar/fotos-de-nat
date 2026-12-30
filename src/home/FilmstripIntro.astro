@@ -38,7 +38,7 @@ const tiles = Array.from({ length: TILES }, (_, i) => {
         new URLSearchParams(location.search).has("intro");
       if (sessionStorage.getItem("intro-seen") && !replay) play = false;
       sessionStorage.setItem("intro-seen", "1");
-      if (play) sessionStorage.removeItem("wall-offset");
+      if (play) sessionStorage.removeItem("scroll:wall");
     } catch {}
     if (play) document.documentElement.classList.add("intro-playing");
   })();

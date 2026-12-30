@@ -15,6 +15,7 @@ export async function playIntro(
   }
 
   wall.inert = true;
+  wall.scrollTop = 0;
   const photos = [
     ...intro.querySelectorAll("img"),
     ...wall.querySelectorAll<HTMLImageElement>('img[loading="eager"]'),

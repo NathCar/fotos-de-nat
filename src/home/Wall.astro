@@ -1,5 +1,6 @@
 ---
 import Photo from "../components/Photo.astro";
+import RememberScroll from "../components/RememberScroll.astro";
 import type { HomePhoto } from "../lib/home";
 import { galleryUrl } from "../lib/routes";
 import { WALL_SIZES } from "./wall-sizes";
@@ -9,31 +10,48 @@ interface Props {
 }
 
 const { items } = Astro.props;
+const placed = items.map((item, i) => ({ ...item, i }));
+const left = placed.filter(({ i }) => i % 2 === 0);
+const right = placed.filter(({ i }) => i % 2 === 1);
+const columns = [
+  { side: "left", cells: left },
+  { side: "right", cells: right.reverse() },
+];
 ---
 
-<div class="wall" tabindex="0" role="region" aria-label="Photos" data-wall>
-  <ul class="stage">
+<div
+  class="wall"
+  style={`--rows:${left.length}`}
+  tabindex="0"
+  role="region"
+  aria-label="Photos"
+  data-wall
+>
+  <div class="stage">
     {
-      items.map(({ photo, gallery }, i) => (
-        <li
-          class:list={["cell", { right: i % 2 === 1 }]}
-          style={`--i:${i};--row:${Math.floor(i / 2)}`}
-          data-cell
-          data-title={gallery.title}
-        >
-          <a href={galleryUrl(gallery)}>
-            <Photo
-              photo={{ ...photo, alt: `${photo.alt}, from ${gallery.title}` }}
-              priority={i < 2}
-              sizes={WALL_SIZES}
-              class="wall-photo"
-            />
-          </a>
-        </li>
+      columns.map(({ side, cells }) => (
+        <ul class:list={["column", side]}>
+          {cells.map(({ photo, gallery, i }) => (
+            <li style={`--i:${i}`} data-title={gallery.title}>
+              <a href={galleryUrl(gallery)}>
+                <Photo
+                  photo={{
+                    ...photo,
+                    alt: `${photo.alt}, from ${gallery.title}`,
+                  }}
+                  priority={i < 2}
+                  sizes={WALL_SIZES}
+                  class="wall-photo"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
       ))
     }
-  </ul>
+  </div>
 </div>
+<RememberScroll name="wall" />
 
 <div class="shade" aria-hidden="true"></div>
 <div class="labels" aria-hidden="true">
@@ -53,6 +71,7 @@ const { items } = Astro.props;
 
 <style>
   .wall {
+    --p: 0;
     height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -64,41 +83,44 @@ const { items } = Astro.props;
   .wall:focus-visible {
     outline-offset: -4px;
   }
-  /* Room to scroll in both directions; wall.ts keeps returning to the middle. */
   .wall::after {
     content: "";
     display: block;
-    height: 400000px;
+    height: calc(var(--rows) * 75vw - 100dvh);
   }
   .stage {
     position: sticky;
     top: 0;
     height: 100dvh;
     overflow: clip;
-    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
   }
-  /* The shape of a 35mm portrait, so those show whole. The extra 1px hides seams. */
-  .cell {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 50%;
-    height: calc(75vw + 1px);
-    transform: translateY(calc(var(--row) * 75vw));
+  .column {
+    --travel: calc(100dvh - 100%);
+    list-style: none;
+    will-change: transform;
+  }
+  .left {
+    transform: translateY(calc(var(--p) * var(--travel)));
   }
   .right {
-    left: 50%;
-    transform: translateY(calc(100dvh - (var(--row) + 1) * 75vw));
+    transform: translateY(calc((1 - var(--p)) * var(--travel)));
   }
-  .cell a {
+  /* The shape of a 35mm portrait, so those show whole. */
+  .column li {
+    height: 75vw;
+  }
+  .column a {
     display: block;
     height: 100%;
   }
-  .cell a:focus-visible {
+  .column a:focus-visible {
     outline: 3px solid #fff;
     outline-offset: -6px;
   }
-  .cell :global(.wall-photo) {
+  .column :global(.wall-photo) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -138,11 +160,23 @@ const { items } = Astro.props;
   }
 
   @media (orientation: portrait) {
-    .cell {
-      left: 0;
-      width: 100%;
-      height: calc(150vw + 1px);
-      transform: translateY(calc(var(--i) * 150vw));
+    .wall::after {
+      display: none;
+    }
+    .stage {
+      position: static;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .column {
+      display: contents;
+    }
+    .column li {
+      order: var(--i);
+      flex: none;
+      height: 150vw;
     }
   }
 </style>
