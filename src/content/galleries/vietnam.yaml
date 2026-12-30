@@ -2,6 +2,7 @@ number: 8
 title: Vietnam
 intro: Photographs from Vietnam.
 cover: IMG_7546
+hover: IMG_7546 # fills the screen when hovered in the home page list
 photos:
   - IMG_7548
   - IMG_7546

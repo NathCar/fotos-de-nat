@@ -107,7 +107,7 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 On the home page the site name sits in the middle. Clicking it opens a list of every
 gallery, in `number` order. On computers, hovering a name fills the screen with a photo from
-that gallery: its `cover` if that's landscape, otherwise its first landscape photo. Close the
+that gallery, set with `hover` in its YAML file. Close the
 list by clicking outside it or pressing Esc.
 
 In a gallery, the site name sits at the bottom and links back home. On phones it inverts its
@@ -172,6 +172,7 @@ title: Japan # shown under the photos and in the page title
 intro: Two weeks in Tokyo and Kyoto. # description for search engines and link previews
 template: strip # layout; defaults to strip
 cover: IMG_1240 # link preview photo; defaults to the first one
+hover: IMG_1251 # photo behind the list of galleries when hovered; landscape fits best
 photos: # which photos, in order; defaults to all, shuffled
   - IMG_1234
   - IMG_1240
@@ -230,14 +231,15 @@ wall:
 
 ### Optional
 
-| Field       | Meaning                                                    | If left out                                                             |
-| ----------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `intro`     | The page description for search engines and link previews. | "Film Photography from Japan.", built from the site `tagline` and title |
-| `template`  | How the photos are laid out. See [Templates](#templates).  | `strip`                                                                 |
-| `cover`     | The gallery's link preview, and where `carousel` opens.    | The first photo                                                         |
-| `photos`    | Which photos to show, in this order.                       | Every photo in the folder, in random order, reshuffled on each deploy   |
-| `folder`    | The Cloudinary folder to read photos from.                 | The filename without `.yaml`                                            |
-| `filmStock` | Added to the page title and photo descriptions.            | Not shown                                                               |
+| Field       | Meaning                                                                                                 | If left out                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `intro`     | The page description for search engines and link previews.                                              | "Film Photography from Japan.", built from the site `tagline` and title |
+| `template`  | How the photos are laid out. See [Templates](#templates).                                               | `strip`                                                                 |
+| `cover`     | The gallery's link preview, and where `carousel` opens.                                                 | The first photo                                                         |
+| `hover`     | The photo that fills the screen when the gallery is hovered in the home page list. Landscape fits best. | The cover if it's landscape, else the first landscape photo             |
+| `photos`    | Which photos to show, in this order.                                                                    | Every photo in the folder, in random order, reshuffled on each deploy   |
+| `folder`    | The Cloudinary folder to read photos from.                                                              | The filename without `.yaml`                                            |
+| `filmStock` | Added to the page title and photo descriptions.                                                         | Not shown                                                               |
 
 ### Photo entries
 
@@ -259,7 +261,7 @@ gallery title.
 The build stops with a clear error if:
 
 - two galleries share a `number`;
-- a listed photo or the `cover` isn't in the Cloudinary folder;
+- a listed photo, the `cover` or the `hover` photo isn't in the Cloudinary folder;
 - the folder is empty or contains a public (non-protected) photo;
 - `template` names a template that doesn't exist.
 

@@ -1,6 +1,7 @@
 number: 5
 title: Le Sud
 intro: The south of France.
+hover: IMG_3230 # fills the screen when hovered in the home page list
 photos:
   - IMG_3230
   - IMG_3233

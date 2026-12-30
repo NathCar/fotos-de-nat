@@ -78,7 +78,7 @@ function coverIndex(entry: Entry, photos: Photo[]): number | undefined {
 
 async function toGallery(entry: Entry): Promise<Gallery> {
   const photos = await resolvePhotos(entry);
-  const { number, title, filmStock, intro, template } = entry.data;
+  const { number, title, filmStock, intro, template, hover } = entry.data;
   return {
     slug: entry.id,
     number,
@@ -87,6 +87,7 @@ async function toGallery(entry: Entry): Promise<Gallery> {
     intro,
     template,
     cover: coverIndex(entry, photos),
+    hover: hover ? findPhoto(entry, photos, "hover", hover) : undefined,
     photos,
   };
 }

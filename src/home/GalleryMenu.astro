@@ -1,6 +1,6 @@
 ---
 import Photo from "../components/Photo.astro";
-import { widePhoto } from "../lib/cover";
+import { hoverPhoto } from "../lib/cover";
 import { galleryUrl } from "../lib/routes";
 import type { Gallery } from "../lib/types";
 
@@ -18,7 +18,7 @@ const count = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
       galleries.map((gallery) => (
         <div class="preview" data-preview={gallery.slug}>
           <Photo
-            photo={{ ...widePhoto(gallery), alt: "" }}
+            photo={{ ...hoverPhoto(gallery), alt: "" }}
             sizes="100vw"
             class="preview-photo"
           />

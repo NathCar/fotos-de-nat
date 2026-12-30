@@ -2,6 +2,7 @@ number: 2
 title: Colombia
 intro: Photographs from Colombia.
 cover: IMG_3100
+hover: IMG_3070 # fills the screen when hovered in the home page list
 photos:
   - IMG_3070
   - IMG_3073

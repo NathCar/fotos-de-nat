@@ -2,6 +2,7 @@ number: 10
 title: Japan
 intro: Photographs from Japan.
 folder: fdn
+hover: DSCF6252 # fills the screen when hovered in the home page list
 photos:
   - DSCF6018
   - DSCF5825

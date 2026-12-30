@@ -20,6 +20,7 @@ const galleries = defineCollection({
     template: z.enum(TEMPLATE_NAMES).default("strip"),
     folder: z.string().optional(),
     cover: z.string().optional(),
+    hover: z.string().optional(),
     photos: z.array(photoRef).min(1).optional(),
   }),
 });

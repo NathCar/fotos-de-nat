@@ -18,5 +18,7 @@ export interface Gallery {
   template: TemplateName;
   /** 1-based index of the photo to open on; random when unset. */
   cover?: number;
+  /** Fills the screen behind the list of galleries when its name is hovered. */
+  hover?: Photo;
   photos: Photo[];
 }

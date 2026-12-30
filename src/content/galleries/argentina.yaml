@@ -2,6 +2,7 @@ number: 1
 title: Argentina
 intro: Photographs from Argentina.
 cover: IMG_3058
+hover: IMG_3058 # fills the screen when hovered in the home page list
 photos:
   - IMG_3044
   - IMG_3051
