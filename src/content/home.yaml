@@ -1,9 +1,22 @@
-# Photos on the home page, in order. Each is gallery/photo:
+# The home page's large photos, in order, two to a screen. Each is gallery/photo:
 # the gallery's YAML filename, then a photo name from its photos list.
-# They fill the staircase in order. To put one in an exact spot, write it as:
+# Portrait photos fit best. The first two are the ones the opening grows.
+wall:
+  - vietnam/0014_15
+  - japan/DSCF5825
+  - le-sud/IMG_3235
+  - the-uk/IMG_3880
+  - argentina/IMG_3057
+  - greece/IMG_4877
+  - mexico/IMG_4021
+  - colombia/IMG_3091
+  - nicaragua/IMG_4054
+  - black-and-white/4f0c6f6f-8987-4a2a-a897-d0d95f1b362b
+
+# The small photos greyed out behind the galleries list. They fill the staircase in
+# order. To put one in an exact spot, write it as:
 #   - photo: japan/DSCF6018
 #     at: [12, 1] # [column 1-12, row]
-# Open the home page with ?guide to see every photo's spot.
 photos:
   - argentina/IMG_3058
   - colombia/IMG_3100

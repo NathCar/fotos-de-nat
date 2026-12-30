@@ -100,22 +100,24 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 ## Pages
 
-| URL                 | Shows                                                                                                                        |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | Home. A grid of small photos picked in `home.yaml`, over a greyed-out random selection of photos from every gallery.         |
-| `/galleries`        | Every gallery, number 1 at the top, over the greyed-out home grid (on computers). Hover a cover to see 3 more of its photos. |
-| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                                |
+| URL                 | Shows                                                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `/`                 | Home. One large portrait photo from each gallery, two to a screen, picked in `home.yaml`.                                   |
+| `/galleries`        | Every gallery, number 1 at the top, over a greyed-out staircase of small photos. Hover a cover to see 3 more of its photos. |
+| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                               |
 
-The navigation sits at the bottom of every page. On phones it's centred and inverts
+The navigation sits at the bottom of every page except the home page, where it sits in
+the middle of the photos. On phones it's centred and inverts
 its colour over photos so it stays readable.
 
-The first time someone opens the home page in a browser session, the site name
-shows on its own for about two seconds, then fades to reveal the photos.
+An opening plays the first time someone opens the home page, and again on every
+refresh: a blank cream page, a strip of small photos across the middle, then the middle
+two grow to fill the screen. It can't be skipped. It doesn't play when coming back from
+another page, or for people who ask their device for reduced motion. Add `?intro` to the
+home page address to always play it.
 
-On the home page, on a computer, clicking a photo zooms in on it and shows its
-gallery's name in the navigation. Clicking again, anywhere, or pressing Esc zooms
-back out; the gallery name in the navigation opens the gallery. On phones, tapping
-a photo opens its gallery.
+On computers the home page has two columns that move in opposite directions as you
+scroll. On phones the photos are stacked, two to a screen.
 
 ## Add or change a gallery
 
@@ -195,20 +197,30 @@ galleries index.
 
 ## Change the home page
 
-The photos on the home page are listed in `src/content/home.yaml`, one per line, as
+The large photos are the `wall` list in `src/content/home.yaml`, one per line, as
 `gallery/photo`: the gallery's YAML filename without `.yaml`, then the photo's name
 from that gallery.
 
 ```yaml
-photos:
+wall:
   - argentina/IMG_3058
   - japan/DSCF6018
 ```
 
 - **Add, remove or reorder photos:** edit the list and push. The photo must be one of
+  the gallery's photos. List at least two.
+- **Order:** photos go left, right, left, right (top to bottom on phones). The first two
+  are the ones that grow in the opening.
+- **Shape:** portrait photos fit best. Every photo is cropped to fill its half of the screen.
+
+### The staircase behind the galleries list
+
+The small greyed-out photos behind `/galleries` are the `photos` list in the same file.
+
+- **Add, remove or reorder photos:** edit the list and push. The photo must be one of
   the gallery's photos.
-- **Where each photo goes:** photos fill the staircase in list order. Open the home
-  page with `?guide` at the end of the address (for example `fotosdenat.com/?guide`)
+- **Where each photo goes:** photos fill the staircase in list order. Open
+  the galleries list with `?guide` at the end of the address (`/galleries?guide`)
   to see a label on every photo with its number, its `[column, row]` and its name.
 - **Put a photo in an exact spot:** write it with `at: [column, row]`. Columns run
   1–12 across the computer screen, rows 1 and up from the top. The other photos fill
@@ -224,13 +236,9 @@ photos:
   Two photos can't share a spot; the build stops and says which one. Fixed spots only
   apply on computers: phones use a narrower 4-column staircase in list order.
 
-- Clicking a photo on the home page opens the gallery it's listed under.
-- Behind the grid sits a greyed-out random selection of photos from every gallery. It's
-  decoration only: nothing happens when you click it, and it changes on every visit.
-
 ### Pages stacked like nicotherin
 
-On computers each page keeps the previous one greyed out behind it: the home grid
+On computers each page keeps the previous one greyed out behind it: a staircase of photos
 behind the galleries list, and the galleries list behind a gallery. Moving between
 them crossfades, and each greyed-out page stays scrolled where you left it. Phones
 show only the current page. Clicking the white space in a gallery fades back to
@@ -481,11 +489,11 @@ src/
     scatter/                  the scattered vertical-scroll template
     strip/                    the sideways-scrolling row with click-to-enlarge
   home/
-    OverviewGrid.astro        the home page's grid of small photos
+    Wall.astro, wall.ts       the large photos and how they move on scroll
+    FilmstripIntro.astro      the opening's layout and animation
+    filmstrip-intro.ts        when the opening starts and ends
+    OverviewGrid.astro        the staircase of photos behind the galleries list
     overview-layout.ts        where each of those photos sits
-    HomeBackdrop.astro        the random greyed-out photos behind the grid
-    Intro.astro               the site name shown on the first visit
-    home.ts                   zoom and hover titles
   components/
     Photo.astro               one protected, responsive photo
     RememberScroll.astro      keeps a page's scroll for when it's shown greyed out

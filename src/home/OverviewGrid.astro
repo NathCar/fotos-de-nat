@@ -67,6 +67,12 @@ const narrow = overviewLayout(items.length, 4);
 </script>
 
 <style>
+  :global(.guide) .overview.backdrop {
+    z-index: 2;
+    opacity: 1;
+    filter: none;
+    background: var(--paper);
+  }
   :global(.guide) .block {
     position: relative;
   }

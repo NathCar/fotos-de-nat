@@ -1,0 +1,160 @@
+---
+import Photo from "../components/Photo.astro";
+import type { HomePhoto } from "../lib/home";
+import { WALL_SIZES } from "./wall-sizes";
+
+interface Props {
+  items: HomePhoto[];
+}
+
+const TILES = 14;
+const PHONE_TILES = 6;
+const middle = TILES / 2 - 1;
+const phoneStart = (TILES - PHONE_TILES) / 2;
+
+const { items } = Astro.props;
+// The middle two tiles are the wall's first two photos, which grow to fill the screen.
+const tiles = Array.from({ length: TILES }, (_, i) => {
+  const offset = i - middle;
+  const index = ((offset % items.length) + items.length) % items.length;
+  return {
+    photo: items[index].photo,
+    offset,
+    phoneOrder: i - phoneStart,
+    grows: offset === 0 || offset === 1,
+    wideOnly: i < phoneStart || i >= phoneStart + PHONE_TILES,
+  };
+});
+---
+
+<script is:inline>
+  // Runs before the opening is parsed, so coming back from a gallery never flashes it.
+  (() => {
+    let play = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      const [visit] = performance.getEntriesByType("navigation");
+      const replay =
+        visit?.type === "reload" ||
+        new URLSearchParams(location.search).has("intro");
+      if (sessionStorage.getItem("intro-seen") && !replay) play = false;
+      sessionStorage.setItem("intro-seen", "1");
+      if (play) sessionStorage.removeItem("scroll:wall");
+    } catch {}
+    if (play) document.documentElement.classList.add("intro-playing");
+  })();
+</script>
+
+<div class="intro" aria-hidden="true" data-intro>
+  {
+    tiles.map(({ photo, offset, phoneOrder, grows, wideOnly }, i) => (
+      <div
+        class:list={[
+          "tile",
+          { grows, second: offset === 1, "wide-tile": wideOnly },
+        ]}
+        style={`--offset:${offset};--order:${i};--phone-order:${phoneOrder}`}
+      >
+        <Photo
+          photo={{ ...photo, alt: "" }}
+          priority
+          sizes={grows ? WALL_SIZES : "(orientation: portrait) 17vw, 8vw"}
+          class="tile-photo"
+        />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { playIntro } from "./filmstrip-intro";
+  const intro = document.querySelector<HTMLElement>("[data-intro]");
+  const wall = document.querySelector<HTMLElement>("[data-wall]");
+  if (intro && wall) playIntro(intro, wall);
+</script>
+
+<style>
+  .intro {
+    --tile: 7.2vw;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    background: #fffcf8;
+    touch-action: none;
+  }
+  :global(.intro-playing) .intro {
+    display: block;
+  }
+  .tile {
+    position: absolute;
+    left: calc(50% + (var(--offset) - 1) * var(--tile));
+    top: calc(50% - var(--tile) / 3);
+    width: calc(var(--tile) - 1px);
+    height: calc(var(--tile) / 1.5);
+    opacity: 0;
+  }
+  .tile :global(.tile-photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .playing .tile {
+    animation:
+      appear 0.45s ease-out calc(var(--order) * 70ms) forwards,
+      vanish 0.5s ease-in 1.9s forwards;
+  }
+  .playing .grows {
+    --to-left: 0%;
+    --to-top: 0%;
+    --to-width: 50%;
+    --to-height: 100%;
+    animation:
+      appear 0.45s ease-out calc(var(--order) * 70ms) forwards,
+      grow 1.3s var(--ease) 2.4s forwards;
+  }
+  .playing .second {
+    --to-left: 50%;
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes vanish {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes grow {
+    to {
+      left: var(--to-left);
+      top: var(--to-top);
+      width: var(--to-width);
+      height: var(--to-height);
+    }
+  }
+
+  @media (orientation: portrait) {
+    .intro {
+      --tile: 16.8vw;
+    }
+    .wide-tile {
+      display: none;
+    }
+    .playing .tile {
+      animation-delay: calc(var(--phone-order) * 130ms), 1.9s;
+    }
+    .playing .grows {
+      --to-width: 100%;
+      --to-height: 50svh;
+      animation-delay: calc(var(--phone-order) * 130ms), 2.4s;
+    }
+    .playing .second {
+      --to-left: 0%;
+      --to-top: 50svh;
+    }
+  }
+</style>

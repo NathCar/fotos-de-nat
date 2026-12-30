@@ -36,6 +36,7 @@ const cell = z.tuple([
 const home = defineCollection({
   loader: glob({ pattern: "home.yaml", base: "./src/content" }),
   schema: z.object({
+    wall: z.array(homeRef).min(2),
     photos: z
       .array(z.union([homeRef, z.object({ photo: homeRef, at: cell })]))
       .min(1),

@@ -9,7 +9,11 @@ interface Props {
 const { current } = Astro.props;
 ---
 
-<nav class="bar site-nav" aria-label="Site" data-nav>
+<nav
+  class:list={["bar site-nav", { "on-wall": current === "home" }]}
+  aria-label="Site"
+  data-nav
+>
   <a
     class:list={["nav-item nav-home", { on: current === "home" }]}
     href="/"
@@ -77,6 +81,41 @@ const { current } = Astro.props;
     }
     .site-nav :global(.nav-title) {
       display: none;
+    }
+  }
+
+  /* On the home page, each link sits in the middle of one of the two photos. */
+  .site-nav.on-wall {
+    inset: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 0;
+    align-items: center;
+    justify-items: center;
+    mix-blend-mode: normal;
+    font-size: max(14px, calc(var(--fs) * 1.25));
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
+    transition: opacity var(--speed);
+  }
+  .on-wall .nav-item {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: center;
+    padding: 12px;
+    color: #fff;
+  }
+  .on-wall .nav-item:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  :global(.intro-playing) .site-nav.on-wall {
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (orientation: portrait) {
+    .site-nav.on-wall {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
     }
   }
 </style>
