@@ -2,6 +2,7 @@ number: 3
 title: Greece
 intro: Photographs from Greece.
 cover: IMG_4877
+hover: IMG_4862 # fills the screen when hovered in the home page list
 photos:
   - IMG_4862
   - IMG_4853

@@ -4,6 +4,7 @@ import { galleryName } from "./gallery-name";
 import { listFolder, type CloudinaryAsset } from "./cloudinary";
 
 type Entry = CollectionEntry<"galleries">;
+type PhotoRef = string | { id: string; alt?: string };
 
 function shuffle<T>(items: T[]): T[] {
   const a = [...items];
@@ -14,7 +15,7 @@ function shuffle<T>(items: T[]): T[] {
   return a;
 }
 
-async function resolvePhotos(entry: Entry): Promise<Photo[]> {
+async function resolveRows(entry: Entry): Promise<Photo[][]> {
   const { title, filmStock, photos: refs } = entry.data;
   const folder = entry.data.folder ?? entry.id;
   const assets = await listFolder(folder);
@@ -41,10 +42,10 @@ async function resolvePhotos(entry: Entry): Promise<Photo[]> {
     alt: alt ?? fallbackAlt,
   });
 
-  if (!refs) return shuffle(assets).map((a) => toPhoto(a));
+  if (!refs) return shuffle(assets).map((a) => [toPhoto(a)]);
 
   const byName = new Map(assets.map((a) => [a.name, a]));
-  return refs.map((ref) => {
+  const find = (ref: PhotoRef): Photo => {
     const r = typeof ref === "string" ? { id: ref } : ref;
     const asset = byName.get(r.id);
     if (!asset) {
@@ -53,7 +54,8 @@ async function resolvePhotos(entry: Entry): Promise<Photo[]> {
       );
     }
     return toPhoto(asset, r.alt);
-  });
+  };
+  return refs.map((ref) => (Array.isArray(ref) ? ref.map(find) : [find(ref)]));
 }
 
 function findPhoto(
@@ -77,8 +79,9 @@ function coverIndex(entry: Entry, photos: Photo[]): number | undefined {
 }
 
 async function toGallery(entry: Entry): Promise<Gallery> {
-  const photos = await resolvePhotos(entry);
-  const { number, title, filmStock, intro, template } = entry.data;
+  const rows = await resolveRows(entry);
+  const photos = rows.flat();
+  const { number, title, filmStock, intro, template, hover } = entry.data;
   return {
     slug: entry.id,
     number,
@@ -87,10 +90,9 @@ async function toGallery(entry: Entry): Promise<Gallery> {
     intro,
     template,
     cover: coverIndex(entry, photos),
-    preview: entry.data.preview?.map((name) =>
-      findPhoto(entry, photos, "preview photo", name),
-    ),
+    hover: hover ? findPhoto(entry, photos, "hover", hover) : undefined,
     photos,
+    rows,
   };
 }
 

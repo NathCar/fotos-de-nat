@@ -45,6 +45,11 @@
       "source": "/galleries/09-the-uk",
       "destination": "/galleries/the-uk",
       "permanent": true
+    },
+    {
+      "source": "/galleries",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

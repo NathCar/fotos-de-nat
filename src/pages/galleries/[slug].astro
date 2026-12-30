@@ -2,7 +2,6 @@
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import GalleryInfo from "../../components/GalleryInfo.astro";
-import GalleryIndex from "../../components/galleries/GalleryIndex.astro";
 import { TEMPLATES } from "../../templates";
 import { getGalleries } from "../../lib/content-source";
 import { galleryName } from "../../lib/gallery-name";
@@ -26,20 +25,6 @@ const Template = TEMPLATES[gallery.template];
   description={gallery.intro ?? `${SITE.tagline} from ${gallery.title}.`}
   image={ogImage(gallery)}
 >
-  <GalleryIndex backdrop />
   <div class="gallery" data-gallery><Template gallery={gallery} /></div>
   <GalleryInfo gallery={gallery} />
 </BaseLayout>
-
-<script>
-  import { leaveOnBlank } from "../../scripts/leave-on-blank";
-  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
-  if (gallery) leaveOnBlank(gallery);
-</script>
-
-<style>
-  .gallery {
-    position: relative;
-    z-index: 1;
-  }
-</style>

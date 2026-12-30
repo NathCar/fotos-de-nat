@@ -1,26 +1,35 @@
 ---
 import { SITE } from "../../site.config";
-import { GALLERIES_URL } from "../../lib/routes";
 
 interface Props {
-  current?: "home" | "galleries";
+  current?: "home";
 }
 
 const { current } = Astro.props;
 ---
 
-<nav class="bar site-nav" aria-label="Site" data-nav>
-  <a
-    class:list={["nav-item nav-home", { on: current === "home" }]}
-    href="/"
-    aria-current={current === "home" ? "page" : undefined}>{SITE.name}</a
-  >
-  <a
-    class:list={["nav-item nav-galleries", { on: current === "galleries" }]}
-    href={GALLERIES_URL}
-    aria-current={current === "galleries" ? "page" : undefined}>Galleries</a
-  >
-  <slot />
+<nav
+  class:list={["bar site-nav", { "on-wall": current === "home" }]}
+  aria-label="Site"
+  data-nav
+>
+  {
+    current === "home" ? (
+      <button
+        class="nav-item nav-home on"
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`${SITE.name}: show all galleries`}
+        data-open-galleries
+      >
+        {SITE.name}
+      </button>
+    ) : (
+      <a class="nav-item nav-home" href="/">
+        {SITE.name}
+      </a>
+    )
+  }
 </nav>
 
 <style>
@@ -35,18 +44,6 @@ const { current } = Astro.props;
   .nav-home {
     grid-column: 1 / span 2;
   }
-  .nav-galleries {
-    grid-column: 3 / span 2;
-  }
-  .site-nav :global(.nav-title) {
-    grid-column: 5 / span 2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .site-nav :global(.nav-extra) {
-    grid-column: 7 / span 6;
-  }
 
   /* White under `exclusion` reads as black on white and inverts over photos. */
   @media (orientation: portrait) {
@@ -58,7 +55,7 @@ const { current } = Astro.props;
       color: #fff;
     }
     .nav-item {
-      color: #898989;
+      color: #8c8c8c;
     }
     .nav-item:hover,
     .nav-item.on {
@@ -70,13 +67,27 @@ const { current } = Astro.props;
       justify-self: start;
       white-space: nowrap;
     }
-    .nav-galleries {
-      grid-column: 3;
-      grid-row: 1;
-      justify-self: end;
-    }
-    .site-nav :global(.nav-title) {
-      display: none;
-    }
+  }
+
+  .site-nav.on-wall {
+    inset: 0;
+    grid-template-columns: 1fr;
+    place-items: center;
+    padding: 0;
+    mix-blend-mode: normal;
+    font-size: max(14px, calc(var(--fs) * 1.25));
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
+    transition: opacity var(--speed);
+  }
+  .on-wall .nav-item {
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: center;
+    padding: 12px;
+    color: #fff;
+  }
+  :global(.intro-playing) .site-nav.on-wall {
+    opacity: 0;
+    visibility: hidden;
   }
 </style>

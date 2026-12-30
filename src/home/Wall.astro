@@ -1,0 +1,182 @@
+---
+import Photo from "../components/Photo.astro";
+import RememberScroll from "../components/RememberScroll.astro";
+import type { HomePhoto } from "../lib/home";
+import { galleryUrl } from "../lib/routes";
+import { WALL_SIZES } from "./wall-sizes";
+
+interface Props {
+  items: HomePhoto[];
+}
+
+const { items } = Astro.props;
+const placed = items.map((item, i) => ({ ...item, i }));
+const left = placed.filter(({ i }) => i % 2 === 0);
+const right = placed.filter(({ i }) => i % 2 === 1);
+const columns = [
+  { side: "left", cells: left },
+  { side: "right", cells: right.reverse() },
+];
+---
+
+<div
+  class="wall"
+  style={`--rows:${left.length}`}
+  tabindex="0"
+  role="region"
+  aria-label="Photos"
+  data-wall
+>
+  <div class="stage">
+    {
+      columns.map(({ side, cells }) => (
+        <ul class:list={["column", side]}>
+          {cells.map(({ photo, gallery, i }) => (
+            <li style={`--i:${i}`} data-title={gallery.title}>
+              <a href={galleryUrl(gallery)}>
+                <Photo
+                  photo={{
+                    ...photo,
+                    alt: `${photo.alt}, from ${gallery.title}`,
+                  }}
+                  priority={i < 2}
+                  sizes={WALL_SIZES}
+                  class="wall-photo"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+<RememberScroll name="wall" />
+
+<div class="shade" aria-hidden="true"></div>
+<div class="labels" aria-hidden="true">
+  <span class="label top" data-top-label>{items[0].gallery.title}</span>
+  <span class="label bottom" data-bottom-label>{items[1].gallery.title}</span>
+</div>
+
+<script>
+  import { initWall } from "./wall";
+  import { preloadOnHover } from "../scripts/preload-gallery";
+  const wall = document.querySelector<HTMLElement>("[data-wall]");
+  if (wall) {
+    initWall(wall);
+    preloadOnHover(wall.querySelectorAll("a"));
+  }
+</script>
+
+<style>
+  .wall {
+    --p: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .wall::-webkit-scrollbar {
+    display: none;
+  }
+  .wall:focus-visible {
+    outline-offset: -4px;
+  }
+  .wall::after {
+    content: "";
+    display: block;
+    height: calc(var(--rows) * 75vw - 100dvh);
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: clip;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .column {
+    --travel: calc(100dvh - 100%);
+    list-style: none;
+    will-change: transform;
+  }
+  .left {
+    transform: translateY(calc(var(--p) * var(--travel)));
+  }
+  .right {
+    transform: translateY(calc((1 - var(--p)) * var(--travel)));
+  }
+  /* The shape of a 35mm portrait, so those show whole. */
+  .column li {
+    height: 75vw;
+  }
+  .column a {
+    display: block;
+    height: 100%;
+  }
+  .column a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+  .column :global(.wall-photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--placeholder);
+  }
+
+  .shade {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+    transition: opacity var(--speed);
+  }
+  .labels {
+    position: fixed;
+    inset: 0;
+    color: #fff;
+    font-size: max(14px, calc(var(--fs) * 1.25));
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    transition: opacity var(--speed);
+  }
+  .label {
+    position: absolute;
+  }
+  .top {
+    top: var(--ms);
+    left: var(--ms);
+  }
+  .bottom {
+    right: var(--ms);
+    bottom: var(--ms);
+  }
+  :global(.intro-playing) .labels,
+  :global(.intro-playing) .shade {
+    opacity: 0;
+  }
+
+  @media (orientation: portrait) {
+    .wall::after {
+      display: none;
+    }
+    .stage {
+      position: static;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .column {
+      display: contents;
+    }
+    .column li {
+      order: var(--i);
+      flex: none;
+      height: 150vw;
+    }
+  }
+</style>

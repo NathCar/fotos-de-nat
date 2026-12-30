@@ -1,6 +1,7 @@
 number: 9
 title: The UK
 intro: Photographs from the UK.
+hover: IMG_3250 # fills the screen when hovered in the home page list
 photos:
   - IMG_3251
   - IMG_3877

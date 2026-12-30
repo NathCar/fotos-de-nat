@@ -1,14 +1,13 @@
 import type { Gallery, Photo } from "./types";
 
-export const PREVIEW_COUNT = 3;
-
 export function coverPhoto(gallery: Gallery): Photo {
   return gallery.photos[(gallery.cover ?? 1) - 1];
 }
 
-/** The photos shown beside the cover on hover: the gallery's `preview`, else the next ones. */
-export function previewPhotos(gallery: Gallery): Photo[] {
-  if (gallery.preview) return gallery.preview;
+/** The gallery's `hover` photo, else a landscape one: the cover if it is, or the first. */
+export function hoverPhoto(gallery: Gallery): Photo {
+  if (gallery.hover) return gallery.hover;
   const cover = coverPhoto(gallery);
-  return gallery.photos.filter((p) => p !== cover).slice(0, PREVIEW_COUNT);
+  const isWide = (p: Photo) => p.width > p.height;
+  return isWide(cover) ? cover : (gallery.photos.find(isWide) ?? cover);
 }

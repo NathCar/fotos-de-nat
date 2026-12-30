@@ -2,6 +2,7 @@ number: 4
 title: Nicaragua
 intro: Photographs from Nicaragua.
 cover: IMG_4033
+hover: IMG_4047 # fills the screen when hovered in the home page list
 photos:
   - IMG_4033
   - IMG_4049

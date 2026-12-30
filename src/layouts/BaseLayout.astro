@@ -10,7 +10,7 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  current?: "home" | "galleries";
+  current?: "home";
 }
 
 const { title, description, image, current } = Astro.props;
@@ -26,9 +26,7 @@ const { title, description, image, current } = Astro.props;
     <main>
       <slot />
     </main>
-    <SiteNav current={current}>
-      <slot name="nav" />
-    </SiteNav>
+    <SiteNav current={current} />
     <SiteFooter />
     <script>
       import "../scripts/protect-photos";
