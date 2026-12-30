@@ -19,11 +19,17 @@ const { current } = Astro.props;
     href="/"
     aria-current={current === "home" ? "page" : undefined}>{SITE.name}</a
   >
-  <a
-    class:list={["nav-item nav-galleries", { on: current === "galleries" }]}
-    href={GALLERIES_URL}
-    aria-current={current === "galleries" ? "page" : undefined}>Galleries</a
-  >
+  {
+    current !== "home" && (
+      <a
+        class:list={["nav-item nav-galleries", { on: current === "galleries" }]}
+        href={GALLERIES_URL}
+        aria-current={current === "galleries" ? "page" : undefined}
+      >
+        Galleries
+      </a>
+    )
+  }
   <slot />
 </nav>
 
@@ -84,14 +90,11 @@ const { current } = Astro.props;
     }
   }
 
-  /* On the home page, each link sits in the middle of one of the two photos. */
   .site-nav.on-wall {
     inset: 0;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
+    grid-template-columns: 1fr;
+    place-items: center;
     padding: 0;
-    align-items: center;
-    justify-items: center;
     mix-blend-mode: normal;
     font-size: max(14px, calc(var(--fs) * 1.25));
     text-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
@@ -111,11 +114,5 @@ const { current } = Astro.props;
   :global(.intro-playing) .site-nav.on-wall {
     opacity: 0;
     visibility: hidden;
-  }
-  @media (orientation: portrait) {
-    .site-nav.on-wall {
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr 1fr;
-    }
   }
 </style>

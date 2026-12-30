@@ -106,8 +106,8 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 | `/galleries`        | Every gallery, number 1 at the top, over a greyed-out staircase of small photos. Hover a cover to see 3 more of its photos. |
 | `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                               |
 
-The navigation sits at the bottom of every page except the home page, where it sits in
-the middle of the photos. On phones it's centred and inverts
+The navigation sits at the bottom of every page except the home page, where only the site
+name shows, in the middle of the screen. On phones it's centred and inverts
 its colour over photos so it stays readable.
 
 An opening plays the first time someone opens the home page, and again on every
@@ -117,7 +117,9 @@ another page, or for people who ask their device for reduced motion. Add `?intro
 home page address to always play it.
 
 On computers the home page has two columns that move in opposite directions as you
-scroll. On phones the photos are stacked, two to a screen.
+scroll. On phones the photos are stacked, two to a screen. Clicking a photo opens its
+gallery. The top-left corner names the gallery of the photo at the top (of the left
+column, on computers), and the bottom-right corner the one at the bottom (of the right).
 
 ## Add or change a gallery
 

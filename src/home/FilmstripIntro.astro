@@ -103,7 +103,7 @@ const tiles = Array.from({ length: TILES }, (_, i) => {
   .playing .tile {
     animation:
       appear 0.45s ease-out calc(var(--order) * 70ms) forwards,
-      vanish 0.5s ease-in 1.9s forwards;
+      vanish 0.4s ease-in 1.5s forwards;
   }
   .playing .grows {
     --to-left: 0%;
@@ -112,7 +112,7 @@ const tiles = Array.from({ length: TILES }, (_, i) => {
     --to-height: 100%;
     animation:
       appear 0.45s ease-out calc(var(--order) * 70ms) forwards,
-      grow 1.3s var(--ease) 2.4s forwards;
+      grow 1.3s var(--ease) 1.75s forwards;
   }
   .playing .second {
     --to-left: 50%;
@@ -145,12 +145,12 @@ const tiles = Array.from({ length: TILES }, (_, i) => {
       display: none;
     }
     .playing .tile {
-      animation-delay: calc(var(--phone-order) * 130ms), 1.9s;
+      animation-delay: calc(var(--phone-order) * 130ms), 1.25s;
     }
     .playing .grows {
       --to-width: 100%;
       --to-height: 50svh;
-      animation-delay: calc(var(--phone-order) * 130ms), 2.4s;
+      animation-delay: calc(var(--phone-order) * 130ms), 1.5s;
     }
     .playing .second {
       --to-left: 0%;
