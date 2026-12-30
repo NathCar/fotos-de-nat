@@ -89,9 +89,9 @@ const tiles = Array.from({ length: TILES }, (_, i) => {
   .tile {
     position: absolute;
     left: calc(50% + (var(--offset) - 1) * var(--tile));
-    top: calc(50% - var(--tile) / 3);
+    top: calc(50% - var(--tile) * 0.75);
     width: calc(var(--tile) - 1px);
-    height: calc(var(--tile) / 1.5);
+    height: calc(var(--tile) * 1.5);
     opacity: 0;
   }
   .tile :global(.tile-photo) {
