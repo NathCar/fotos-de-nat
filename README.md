@@ -210,7 +210,7 @@ from that gallery.
 ```yaml
 wall:
   - argentina/IMG_3058
-  - japan/DSCF6018
+  - japan/DSCF5955
 ```
 
 - **Add, remove or reorder photos:** edit the list and push. The photo must be one of
