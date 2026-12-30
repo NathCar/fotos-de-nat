@@ -2,67 +2,46 @@ number: 10
 title: Japan
 intro: Photographs from Japan.
 folder: fdn
-hover: DSCF6252 # fills the screen when hovered in the home page list
-photos:
-  - DSCF5825
-  - DSCF3174
-  - DSCF6141
-  - DSCF6390
-  - DSCF5980
-  - DSCF3195
-  - DSCF5867
-  - DSCF6455
-  - DSCF6252
-  - DSCF3221
-  - DSCF6245
-  - DSCF6359
-  - DSCF5714
-  - DSCF3065
-  - DSCF5948
-  - DSCF6454
+template: story
+hover: DSCF5922 # fills the screen when hovered in the home page list
+photos: # photos in [ ] sit side by side
+  # Arriving
   - DSCF5922
-  - DSCF3188
-  - DSCF6248
-  - DSCF6441
-  - DSCF5978
-  - DSCF3083
-  - DSCF6156
-  - DSCF6508
-  - DSCF6030
+  - DSCF5714
+  # Quiet streets
+  - [DSCF6228, DSCF5948, DSCF6390]
+  - [DSCF3061, DSCF5994]
   - DSCF3197
-  - DSCF5861
-  - DSCF6397
+  - [DSCF6243, DSCF6245]
   - DSCF6240
-  - DSCF3258
-  - DSCF5955
-  - DSCF3061
-  - DSCF6166
-  - DSCF6443
-  - DSCF5985
-  - DSCF6487
-  - DSCF5994
-  - DSCF3236
-  - DSCF6228
-  - DSCF3295
-  - DSCF5958
-  - DSCF3248
-  - DSCF5811
-  - DSCF6503
-  - DSCF5763
-  - DSCF3194
-  - DSCF6146
-  - DSCF3081
-  - DSCF6176
-  - DSCF6452
-  - DSCF5760
-  - DSCF3259
-  - DSCF5990
-  - DSCF6375
-  - DSCF5782
-  - DSCF3178
-  - DSCF5944
-  - DSCF3196
+  # Shrines and gardens
+  - [DSCF5955, DSCF5958]
+  - [DSCF5782, DSCF6166]
+  - [DSCF6156, DSCF3134, DSCF6176]
+  # Buildings
+  - [DSCF5990, DSCF6248]
+  - [DSCF6250, DSCF6253]
+  - [DSCF3081, DSCF3083, DSCF6359]
+  # Shopfronts and curtains
+  - [DSCF5760, DSCF5980, DSCF5811]
+  - [DSCF5763, DSCF6441]
+  - [DSCF3217, DSCF3221, DSCF3258]
   - DSCF3254
-  - DSCF6464
-  - DSCF3217
-  - DSCF3198
+  - [DSCF3259, DSCF3248]
+  # People at work
+  - [DSCF3174, DSCF6146, DSCF6141]
+  - [DSCF5944, DSCF5985]
+  - DSCF6443
+  # Out in town, until the light goes
+  - [DSCF6397, DSCF3065, DSCF3178]
+  - DSCF3236
+  - DSCF3295
+  # Taxis, from day to night
+  - [DSCF5978, DSCF5825, DSCF6030]
+  # Night
+  - DSCF6375
+  - [DSCF6452, DSCF6455, DSCF6464]
+  - [DSCF6454, DSCF6503]
+  - [DSCF6487, DSCF6508]
+  - DSCF3147
+  - [DSCF5867, DSCF5861]

@@ -21,4 +21,6 @@ export interface Gallery {
   /** Fills the screen behind the list of galleries when its name is hovered. */
   hover?: Photo;
   photos: Photo[];
+  /** The same photos, grouped as listed; photos listed on their own are rows of one. */
+  rows: Photo[][];
 }

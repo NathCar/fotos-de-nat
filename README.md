@@ -243,7 +243,7 @@ wall:
 
 ### Photo entries
 
-Each item in `photos` is either:
+Each item in `photos` is one of:
 
 - **a photo name**, e.g. `- IMG_1234`: the uploaded filename without its extension;
 - **or an object**, to add alt text:
@@ -252,6 +252,9 @@ Each item in `photos` is either:
   - id: IMG_1251 # required: the photo name
     alt: A narrow street in Kyoto at dusk # optional
   ```
+
+- **or a group in square brackets**, e.g. `- [IMG_1234, IMG_1240]`: photos shown side by
+  side in the `story` template. Other templates show them one after another.
 
 Alt text describes the photo for screen readers. Photos without `alt` use the
 gallery title.
@@ -273,6 +276,7 @@ Set `template:` in a gallery's YAML file to choose its layout.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `carousel` | One photo at a time in a looping, draggable horizontal strip. Opens on the `cover`.                                                                                       |
 | `scatter`  | A vertical scroll of photos at varied sizes and positions, with plenty of white space. Photos load as you scroll and fade in. On phones, photos alternate left and right. |
+| `story`    | A vertical scroll of full-width photos, pairs and small rows of similar shots, grouped by you.                                                                            |
 | `strip`    | The default. A row of photos that scrolls sideways with a trackpad, mouse wheel or swipe. Click a photo to enlarge it; click again or press Esc to shrink it.             |
 
 In `scatter`, the order of `photos` sets the layout, and `cover` has no effect
@@ -287,6 +291,16 @@ photos:
   down to pair with the next portrait.
 
 On phones, photos alternate left and right, and landscapes fill the full width.
+
+In `story`, each item in `photos` is one row, top to bottom, and nothing is cropped:
+
+- **One landscape:** the full width of the screen.
+- **One portrait:** centred, almost the height of the screen.
+- **Two:** side by side, as large as fits.
+- **Three or more:** smaller, with wide margins. Three portraits work best.
+
+On phones, landscapes take the full width and portraits sit two across. If a row has an
+odd number of portraits, the first takes the full width.
 
 In `strip`, photos appear in the order of `photos`, and the row always starts at the
 first photo. Only one photo is enlarged at a time. On phones and other tall screens
@@ -356,13 +370,14 @@ const { gallery } = Astro.props;
 
 The `gallery` object contains:
 
-| Field                | Type                          |
-| -------------------- | ----------------------------- |
-| `slug`, `title`      | string                        |
-| `number`             | number                        |
-| `filmStock`, `intro` | string, optional              |
-| `cover`              | 1-based photo index, optional |
-| `photos`             | array of `Photo`              |
+| Field                | Type                                           |
+| -------------------- | ---------------------------------------------- |
+| `slug`, `title`      | string                                         |
+| `number`             | number                                         |
+| `filmStock`, `intro` | string, optional                               |
+| `cover`              | 1-based photo index, optional                  |
+| `photos`             | array of `Photo`                               |
+| `rows`               | the same photos, grouped as listed in the YAML |
 
 Each photo has `width`, `height` and `alt`. The rest of its fields are used by the
 `Photo` component.
@@ -374,7 +389,13 @@ Templates are registered in two files:
 - Add the name to `src/templates/names.ts`:
 
   ```ts
-  export const TEMPLATE_NAMES = ["carousel", "scatter", "vertical"] as const;
+  export const TEMPLATE_NAMES = [
+    "carousel",
+    "scatter",
+    "story",
+    "strip",
+    "vertical",
+  ] as const;
   ```
 
 - Map the name to the component in `src/templates/index.ts`:
@@ -443,6 +464,7 @@ src/
     names.ts                  list of template names
     index.ts                  template name → component
     carousel/                 the horizontal carousel template
+    story/                    the vertical scroll of grouped photos
     scatter/                  the scattered vertical-scroll template
     strip/                    the sideways-scrolling row with click-to-enlarge
   home/

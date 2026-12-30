@@ -21,7 +21,10 @@ const galleries = defineCollection({
     folder: z.string().optional(),
     cover: z.string().optional(),
     hover: z.string().optional(),
-    photos: z.array(photoRef).min(1).optional(),
+    photos: z
+      .array(z.union([photoRef, z.array(photoRef).min(1)]))
+      .min(1)
+      .optional(),
   }),
 });
 

@@ -1,0 +1,153 @@
+---
+import Photo from "../../components/Photo.astro";
+import type { Gallery, Photo as PhotoData } from "../../lib/types";
+import { galleryName } from "../../lib/gallery-name";
+
+interface Props {
+  gallery: Gallery;
+}
+
+const { gallery } = Astro.props;
+const ratio = (p: PhotoData) => p.width / p.height;
+
+const rows = gallery.rows.map((photos) => {
+  const portraits = photos.filter((p) => ratio(p) < 1);
+  // On phones, landscapes and any odd portrait out take the full width.
+  const oddOneOut = portraits.length % 2 ? portraits[0] : undefined;
+  return {
+    kind:
+      photos.length > 2
+        ? "several"
+        : photos.length === 2
+          ? "pair"
+          : portraits.length
+            ? "single"
+            : "full",
+    sum: photos.reduce((total, p) => total + ratio(p), 0).toFixed(4),
+    photos: photos.map((photo) => ({
+      photo,
+      wide: ratio(photo) >= 1 || photo === oddOneOut,
+    })),
+  };
+});
+
+// Upper bounds for the widths set in the CSS below.
+const desktopWidth = (kind: string, sum: string, photo: PhotoData) => {
+  const share = ratio(photo) / Number(sum);
+  if (kind === "full") return "100vw";
+  if (kind === "several") return `${Math.ceil(78 * share)}vw`;
+  return `min(${Math.ceil(96 * share)}vw, ${Math.ceil(88 * ratio(photo))}vh)`;
+};
+---
+
+<section
+  class="story"
+  aria-label={`${galleryName(gallery)} gallery`}
+  tabindex="0"
+>
+  {
+    rows.map(({ kind, sum, photos }, r) => (
+      <div
+        class:list={["row", kind]}
+        style={`--sum:${sum};--gaps:${photos.length - 1}`}
+      >
+        {photos.map(({ photo, wide }) => (
+          <div
+            class:list={["item", { wide }]}
+            style={`--ar:${ratio(photo).toFixed(4)}`}
+          >
+            <Photo
+              photo={photo}
+              priority={r === 0}
+              sizes={`(orientation: portrait) ${wide ? 100 : 50}vw, ${desktopWidth(kind, sum, photo)}`}
+              class="story-photo"
+            />
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</section>
+
+<script>
+  import { initStory } from "./story";
+  document
+    .querySelectorAll<HTMLElement>(".story")
+    .forEach((el) => initStory(el));
+</script>
+
+<style>
+  .story {
+    container-type: inline-size;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 24vh;
+  }
+  .story:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .row {
+    --between: var(--gap);
+    --room: calc(100cqw - 2 * var(--ms));
+    --height: min(
+      88dvh,
+      calc((var(--room) - var(--gaps) * var(--between)) / var(--sum))
+    );
+    display: flex;
+    justify-content: center;
+    gap: var(--between);
+  }
+  .row + .row {
+    margin-top: clamp(96px, 24vh, 280px);
+  }
+  .several {
+    --between: 4cqw;
+    --room: 78cqw;
+  }
+  .full {
+    --height: calc(100cqw / var(--sum));
+  }
+
+  .item {
+    flex: none;
+    width: calc(var(--height) * var(--ar));
+    background: var(--placeholder);
+  }
+  .item :global(.story-photo) {
+    width: 100%;
+  }
+
+  @media (orientation: portrait) {
+    .story {
+      padding-bottom: calc(var(--nav) + 12vh);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap);
+    }
+    .row + .row {
+      margin-top: 12vh;
+    }
+    .item {
+      width: 100%;
+    }
+    .wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  :global(body:has(.story) .bar) {
+    mix-blend-mode: normal;
+  }
+  :global(body:has(.story) .bar :is(.nav-item, .title)) {
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+  :global(body:has(.story) .bar .over-photo:is(.nav-item, .title)) {
+    color: #fff;
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
+  }
+</style>
