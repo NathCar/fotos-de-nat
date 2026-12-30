@@ -87,9 +87,6 @@ async function toGallery(entry: Entry): Promise<Gallery> {
     intro,
     template,
     cover: coverIndex(entry, photos),
-    preview: entry.data.preview?.map((name) =>
-      findPhoto(entry, photos, "preview photo", name),
-    ),
     photos,
   };
 }

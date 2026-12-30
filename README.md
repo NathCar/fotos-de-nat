@@ -1,7 +1,7 @@
 # fotos de nat
 
-A photography website: a home page of photos from every gallery, an index of
-numbered galleries, and one page per gallery. It's a static [Astro](https://astro.build) site deployed on [Vercel](https://vercel.com).
+A photography website: a home page with one large photo from every gallery, and one page
+per gallery. It's a static [Astro](https://astro.build) site deployed on [Vercel](https://vercel.com).
 
 Photos aren't stored in this repo. They live in [Cloudinary](https://cloudinary.com)
 as protected 2000px copies, and each gallery is a short YAML config file.
@@ -100,15 +100,14 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 ## Pages
 
-| URL                 | Shows                                                                                                                       |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `/`                 | Home. One large portrait photo from each gallery, two to a screen, picked in `home.yaml`.                                   |
-| `/galleries`        | Every gallery, number 1 at the top, over a greyed-out staircase of small photos. Hover a cover to see 3 more of its photos. |
-| `/galleries/<slug>` | One gallery, over a greyed-out galleries list (on computers).                                                               |
+| URL                 | Shows                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `/`                 | Home. One large portrait photo from each gallery, two to a screen, picked in `home.yaml`. |
+| `/galleries/<slug>` | One gallery.                                                                              |
 
-The navigation sits at the bottom of every page except the home page, where only the site
-name shows, in the middle of the screen. On phones it's centred and inverts
-its colour over photos so it stays readable.
+There is no page listing the galleries: visitors reach each one by clicking its photo on
+the home page. The site name links back home. It sits in the middle of the home page and at
+the bottom of a gallery, where on phones it inverts its colour over photos so it stays readable.
 
 An opening plays the first time someone opens the home page, and again on every
 refresh: a blank cream page, a strip of small photos across the middle, then the middle
@@ -162,14 +161,13 @@ Add optional fields to control more:
 
 ```yaml
 # Required
-number: 10 # position in the galleries index; must be unique
+number: 10 # must be unique; the lowest is the site's link preview
 title: Japan # shown under the photos and in the page title
 
 # Optional
 intro: Two weeks in Tokyo and Kyoto. # description for search engines and link previews
 template: strip # layout; defaults to strip
-cover: IMG_1240 # cover photo; defaults to the first one
-preview: [IMG_1234, IMG_1251] # up to 3 photos shown on hover in the galleries index
+cover: IMG_1240 # link preview photo; defaults to the first one
 photos: # which photos, in order; defaults to all, shuffled
   - IMG_1234
   - IMG_1240
@@ -182,13 +180,13 @@ what happens when it's left out.
 
 ### 3. Publish
 
-Commit and push. Vercel builds and deploys the site, and the gallery appears in the
-galleries index.
+Add one of its photos to the `wall` list in `src/content/home.yaml`, since that's the only
+way visitors can reach it. Then commit and push. Vercel builds and deploys the site.
 
 ### Changing a gallery later
 
 - **Reorder, remove or add photos:** edit the `photos` list and push.
-- **Change the order of galleries:** change their `number` values.
+- **Change the order of galleries:** reorder the `wall` list in `home.yaml`.
 - **Remove a photo:** if it's also listed in `home.yaml`, remove it there too, or the
   build stops with an error naming it.
 - **Remove a gallery:** delete its YAML file and any of its photos in `home.yaml`. The photos stay in Cloudinary until you
@@ -211,80 +209,30 @@ wall:
 
 - **Add, remove or reorder photos:** edit the list and push. The photo must be one of
   the gallery's photos. List at least two.
+- **Include every gallery:** the build prints a warning for any gallery with no photo here.
 - **Order:** photos go left, right, left, right (top to bottom on phones). The first two
   are the ones that grow in the opening.
 - **Shape:** portrait photos fit best. Every photo is cropped to fill its half of the screen.
-
-### The staircase behind the galleries list
-
-The small greyed-out photos behind `/galleries` are the `photos` list in the same file.
-
-- **Add, remove or reorder photos:** edit the list and push. The photo must be one of
-  the gallery's photos.
-- **Where each photo goes:** photos fill the staircase in list order. Open
-  the galleries list with `?guide` at the end of the address (`/galleries?guide`)
-  to see a label on every photo with its number, its `[column, row]` and its name.
-- **Put a photo in an exact spot:** write it with `at: [column, row]`. Columns run
-  1–12 across the computer screen, rows 1 and up from the top. The other photos fill
-  the remaining staircase spots in order, skipping the ones you've taken.
-
-  ```yaml
-  photos:
-    - photo: japan/DSCF6018
-      at: [12, 1]
-    - argentina/IMG_3058
-  ```
-
-  Two photos can't share a spot; the build stops and says which one. Fixed spots only
-  apply on computers: phones use a narrower 4-column staircase in list order.
-
-### Pages stacked like nicotherin
-
-On computers each page keeps the previous one greyed out behind it: a staircase of photos
-behind the galleries list, and the galleries list behind a gallery. Moving between
-them crossfades, and each greyed-out page stays scrolled where you left it. Phones
-show only the current page. Clicking the white space in a gallery fades back to
-the galleries list. The crossfade needs Chrome, Edge or Safari 18+;
-Firefox switches pages without it.
-
-## Change the galleries index
-
-- **Order of galleries:** change their `number` values. 01 sits at the top.
-- **Cover:** set `cover` in the gallery's YAML to a photo name.
-- **Hover preview:** set `preview` to up to 3 photo names. They show beside the cover,
-  at the cover's height, so the row never changes size. Left out, the next photos in
-  the gallery are used.
-
-```yaml
-cover: IMG_3100
-preview:
-  - IMG_3070
-  - IMG_3081
-  - IMG_3092
-```
-
-- **Order of photos inside a gallery:** the order of its `photos` list.
 
 ## Gallery config reference
 
 ### Required
 
-| Field    | Meaning                                                              |
-| -------- | -------------------------------------------------------------------- |
-| `number` | Position in the galleries index, shown as `( 01. )`. Must be unique. |
-| `title`  | Shown under the photos and in the page title.                        |
+| Field    | Meaning                                                |
+| -------- | ------------------------------------------------------ |
+| `number` | Must be unique. The lowest is the site's link preview. |
+| `title`  | Shown under the photos and in the page title.          |
 
 ### Optional
 
-| Field       | Meaning                                                       | If left out                                                             |
-| ----------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `intro`     | The page description for search engines and link previews.    | "Film Photography from Japan.", built from the site `tagline` and title |
-| `template`  | How the photos are laid out. See [Templates](#templates).     | `strip`                                                                 |
-| `cover`     | The gallery's cover in the galleries index and link previews. | The first photo                                                         |
-| `preview`   | Up to 3 photos shown beside the cover on hover.               | The next photos after the cover                                         |
-| `photos`    | Which photos to show, in this order.                          | Every photo in the folder, in random order, reshuffled on each deploy   |
-| `folder`    | The Cloudinary folder to read photos from.                    | The filename without `.yaml`                                            |
-| `filmStock` | Shown on the galleries index.                                 | Not shown                                                               |
+| Field       | Meaning                                                    | If left out                                                             |
+| ----------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `intro`     | The page description for search engines and link previews. | "Film Photography from Japan.", built from the site `tagline` and title |
+| `template`  | How the photos are laid out. See [Templates](#templates).  | `strip`                                                                 |
+| `cover`     | The gallery's link preview, and where `carousel` opens.    | The first photo                                                         |
+| `photos`    | Which photos to show, in this order.                       | Every photo in the folder, in random order, reshuffled on each deploy   |
+| `folder`    | The Cloudinary folder to read photos from.                 | The filename without `.yaml`                                            |
+| `filmStock` | Added to the page title and photo descriptions.            | Not shown                                                               |
 
 ### Photo entries
 
@@ -494,19 +442,17 @@ src/
     Wall.astro, wall.ts       the large photos and how they move on scroll
     FilmstripIntro.astro      the opening's layout and animation
     filmstrip-intro.ts        when the opening starts and ends
-    OverviewGrid.astro        the staircase of photos behind the galleries list
-    overview-layout.ts        where each of those photos sits
   components/
     Photo.astro               one protected, responsive photo
-    RememberScroll.astro      keeps a page's scroll for when it's shown greyed out
-    nav/SiteNav.astro         the bottom navigation
+    RememberScroll.astro      keeps your place on the home page
+    nav/SiteNav.astro         the site name that links home
     GalleryInfo.astro         a gallery's title
     BaseHead.astro            title, description, link-preview tags
   lib/
     cloudinary.ts             lists folders, builds signed URLs (build time only)
     content-source.ts         YAML + Cloudinary → galleries, with validation
     home.ts                   home.yaml → photos, with validation
-  pages/                      "/", "/galleries" and "/galleries/<slug>"
+  pages/                      "/" and "/galleries/<slug>"
 scripts/upload-photos.mjs     resizes and uploads photos
 public/favicon.svg            browser tab icon
 vercel.json                   redirects for old URLs

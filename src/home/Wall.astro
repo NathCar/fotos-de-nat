@@ -61,8 +61,12 @@ const columns = [
 
 <script>
   import { initWall } from "./wall";
+  import { preloadOnHover } from "../scripts/preload-gallery";
   const wall = document.querySelector<HTMLElement>("[data-wall]");
-  if (wall) initWall(wall);
+  if (wall) {
+    initWall(wall);
+    preloadOnHover(wall.querySelectorAll("a"));
+  }
 </script>
 
 <style>

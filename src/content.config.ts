@@ -20,7 +20,6 @@ const galleries = defineCollection({
     template: z.enum(TEMPLATE_NAMES).default("strip"),
     folder: z.string().optional(),
     cover: z.string().optional(),
-    preview: z.array(z.string()).max(3).optional(),
     photos: z.array(photoRef).min(1).optional(),
   }),
 });
@@ -28,18 +27,11 @@ const galleries = defineCollection({
 const homeRef = z
   .string()
   .regex(/^[^/\s]+\/[^/\s]+$/, 'Write each photo as "gallery/photo".');
-const cell = z.tuple([
-  z.number().int().min(1).max(12),
-  z.number().int().min(1),
-]);
 
 const home = defineCollection({
   loader: glob({ pattern: "home.yaml", base: "./src/content" }),
   schema: z.object({
     wall: z.array(homeRef).min(2),
-    photos: z
-      .array(z.union([homeRef, z.object({ photo: homeRef, at: cell })]))
-      .min(1),
   }),
 });
 

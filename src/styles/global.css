@@ -1,11 +1,10 @@
 :root {
-  --paper: #ffffff;
+  --paper: #fffcf8;
   --ink: #000000;
-  /* #767676 is the lightest grey that passes WCAG AA for small text on white. */
-  --dim: #767676;
+  /* About the lightest grey that passes WCAG AA for small text on --paper. */
+  --dim: #737373;
   --hair: #e6e4df;
   --placeholder: #f0eee9;
-  --overlay: rgba(255, 255, 255, 0.9);
   --font-body: Helvetica, "Helvetica Neue", Arial, sans-serif;
   --fs: clamp(11px, 0.8vw, 16px);
   --ms: 15px;
@@ -93,16 +92,6 @@ a {
   pointer-events: auto;
 }
 
-/* A page left behind, shown greyed out under the current one. */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  opacity: 0.1;
-  filter: grayscale(1);
-  pointer-events: none;
-}
-
 @view-transition {
   navigation: auto;
 }
@@ -130,10 +119,6 @@ a {
 @media (orientation: portrait) {
   :root {
     --nav: 56px;
-  }
-  /* On phones a stacked page underneath only adds clutter. */
-  .backdrop.wide-only {
-    display: none;
   }
 }
 

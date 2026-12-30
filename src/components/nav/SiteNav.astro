@@ -1,9 +1,8 @@
 ---
 import { SITE } from "../../site.config";
-import { GALLERIES_URL } from "../../lib/routes";
 
 interface Props {
-  current?: "home" | "galleries";
+  current?: "home";
 }
 
 const { current } = Astro.props;
@@ -19,18 +18,6 @@ const { current } = Astro.props;
     href="/"
     aria-current={current === "home" ? "page" : undefined}>{SITE.name}</a
   >
-  {
-    current !== "home" && (
-      <a
-        class:list={["nav-item nav-galleries", { on: current === "galleries" }]}
-        href={GALLERIES_URL}
-        aria-current={current === "galleries" ? "page" : undefined}
-      >
-        Galleries
-      </a>
-    )
-  }
-  <slot />
 </nav>
 
 <style>
@@ -45,18 +32,6 @@ const { current } = Astro.props;
   .nav-home {
     grid-column: 1 / span 2;
   }
-  .nav-galleries {
-    grid-column: 3 / span 2;
-  }
-  .site-nav :global(.nav-title) {
-    grid-column: 5 / span 2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .site-nav :global(.nav-extra) {
-    grid-column: 7 / span 6;
-  }
 
   /* White under `exclusion` reads as black on white and inverts over photos. */
   @media (orientation: portrait) {
@@ -68,7 +43,7 @@ const { current } = Astro.props;
       color: #fff;
     }
     .nav-item {
-      color: #898989;
+      color: #8c8c8c;
     }
     .nav-item:hover,
     .nav-item.on {
@@ -79,14 +54,6 @@ const { current } = Astro.props;
       grid-row: 1;
       justify-self: start;
       white-space: nowrap;
-    }
-    .nav-galleries {
-      grid-column: 3;
-      grid-row: 1;
-      justify-self: end;
-    }
-    .site-nav :global(.nav-title) {
-      display: none;
     }
   }
 
