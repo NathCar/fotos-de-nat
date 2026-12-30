@@ -100,10 +100,10 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 
 ## Pages
 
-| URL                 | Shows                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| `/`                 | Home. One large portrait photo from each gallery, two to a screen, picked in `home.yaml`. |
-| `/galleries/<slug>` | One gallery.                                                                              |
+| URL                 | Shows                                                                    |
+| ------------------- | ------------------------------------------------------------------------ |
+| `/`                 | Home. One large portrait photo from each gallery, picked in `home.yaml`. |
+| `/galleries/<slug>` | One gallery.                                                             |
 
 On the home page the site name sits in the middle. Clicking it opens a list of every
 gallery, in `number` order. On computers, hovering a name fills the screen with a photo from
@@ -120,7 +120,7 @@ another page, or for people who ask their device for reduced motion. Add `?intro
 home page address to always play it.
 
 On computers the home page has two columns that move in opposite directions as you
-scroll. On phones the photos are stacked, two to a screen. Clicking a photo opens its
+scroll. On phones the photos are stacked. Clicking a photo opens its
 gallery. The top-left corner names the gallery of the photo at the top (of the left
 column, on computers), and the bottom-right corner the one at the bottom (of the right).
 
@@ -216,7 +216,8 @@ wall:
   the gallery's photos. List at least two.
 - **Order:** photos go left, right, left, right (top to bottom on phones). The first two
   are the ones that grow in the opening.
-- **Shape:** portrait photos fit best. Every photo is cropped to fill its half of the screen.
+- **Shape:** each photo gets a 2:3 portrait space, the shape of a 35mm portrait, so those show
+  whole as you scroll. Landscape photos are cropped to fit.
 
 ## Gallery config reference
 

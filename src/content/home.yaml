@@ -1,4 +1,4 @@
-# The home page's large photos, in order, two to a screen. Each is gallery/photo:
+# The home page's large photos, in order. Each is gallery/photo:
 # the gallery's YAML filename, then a photo name from its photos list.
 # Clicking one opens its gallery. Portrait photos fit best. The first two are the ones the opening grows.
 wall:

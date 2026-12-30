@@ -45,7 +45,7 @@ export function initWall(wall: HTMLElement): void {
   }
 
   wall.addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue);
+  new ResizeObserver(queue).observe(wall);
   // The browser can't scroll to photos moved by a transform, so tabbing does it here.
   wall.addEventListener("focusin", (e) => {
     const link = e.target as HTMLElement;

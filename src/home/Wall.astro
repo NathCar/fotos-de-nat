@@ -30,7 +30,7 @@ const columns = [
   <div class="stage">
     {
       columns.map(({ side, cells }) => (
-        <ul class:list={["column", side]} style={`--n:${cells.length}`}>
+        <ul class:list={["column", side]}>
           {cells.map(({ photo, gallery, i }) => (
             <li style={`--i:${i}`} data-title={gallery.title}>
               <a href={galleryUrl(gallery)}>
@@ -86,7 +86,7 @@ const columns = [
   .wall::after {
     content: "";
     display: block;
-    height: calc((var(--rows) - 1) * 100dvh);
+    height: calc(var(--rows) * 75vw - 100dvh);
   }
   .stage {
     position: sticky;
@@ -95,9 +95,10 @@ const columns = [
     overflow: clip;
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-items: start;
   }
   .column {
-    --travel: calc((var(--n) - 1) * -100dvh);
+    --travel: calc(100dvh - 100%);
     list-style: none;
     will-change: transform;
   }
@@ -107,8 +108,9 @@ const columns = [
   .right {
     transform: translateY(calc((1 - var(--p)) * var(--travel)));
   }
+  /* The shape of a 35mm portrait, so those show whole. */
   .column li {
-    height: 100dvh;
+    height: 75vw;
   }
   .column a {
     display: block;
@@ -166,6 +168,7 @@ const columns = [
       height: auto;
       display: flex;
       flex-direction: column;
+      align-items: stretch;
     }
     .column {
       display: contents;
@@ -173,7 +176,7 @@ const columns = [
     .column li {
       order: var(--i);
       flex: none;
-      height: 50svh;
+      height: 150vw;
     }
   }
 </style>

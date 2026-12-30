@@ -109,13 +109,14 @@ const tiles = Array.from({ length: TILES }, (_, i) => {
     --to-left: 0%;
     --to-top: 0%;
     --to-width: 50%;
-    --to-height: 100%;
+    --to-height: 75vw;
     animation:
       appear 0.45s ease-out calc(var(--order) * 70ms) forwards,
       grow 1.3s var(--ease) 1.75s forwards;
   }
   .playing .second {
     --to-left: 50%;
+    --to-top: calc(100% - 75vw);
   }
 
   @keyframes appear {
@@ -149,12 +150,12 @@ const tiles = Array.from({ length: TILES }, (_, i) => {
     }
     .playing .grows {
       --to-width: 100%;
-      --to-height: 50svh;
+      --to-height: 150vw;
       animation-delay: calc(var(--phone-order) * 130ms), 1.5s;
     }
     .playing .second {
       --to-left: 0%;
-      --to-top: 50svh;
+      --to-top: 150vw;
     }
   }
 </style>
