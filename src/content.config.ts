@@ -31,7 +31,7 @@ const homeRef = z
 const home = defineCollection({
   loader: glob({ pattern: "home.yaml", base: "./src/content" }),
   schema: z.object({
-    wall: z.array(homeRef).min(2),
+    wall: z.array(homeRef).min(4),
   }),
 });
 

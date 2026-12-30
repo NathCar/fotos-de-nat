@@ -1,6 +1,5 @@
 ---
 import Photo from "../components/Photo.astro";
-import RememberScroll from "../components/RememberScroll.astro";
 import type { HomePhoto } from "../lib/home";
 import { galleryUrl } from "../lib/routes";
 import { WALL_SIZES } from "./wall-sizes";
@@ -10,48 +9,31 @@ interface Props {
 }
 
 const { items } = Astro.props;
-const placed = items.map((item, i) => ({ ...item, i }));
-const left = placed.filter(({ i }) => i % 2 === 0);
-const right = placed.filter(({ i }) => i % 2 === 1);
-const columns = [
-  { side: "left", cells: left },
-  { side: "right", cells: right.reverse() },
-];
 ---
 
-<div
-  class="wall"
-  style={`--rows:${left.length}`}
-  tabindex="0"
-  role="region"
-  aria-label="Photos"
-  data-wall
->
-  <div class="stage">
+<div class="wall" tabindex="0" role="region" aria-label="Photos" data-wall>
+  <ul class="stage">
     {
-      columns.map(({ side, cells }) => (
-        <ul class:list={["column", side]}>
-          {cells.map(({ photo, gallery, i }) => (
-            <li style={`--i:${i}`} data-title={gallery.title}>
-              <a href={galleryUrl(gallery)}>
-                <Photo
-                  photo={{
-                    ...photo,
-                    alt: `${photo.alt}, from ${gallery.title}`,
-                  }}
-                  priority={i < 2}
-                  sizes={WALL_SIZES}
-                  class="wall-photo"
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
+      items.map(({ photo, gallery }, i) => (
+        <li
+          class:list={["cell", { right: i % 2 === 1 }]}
+          style={`--i:${i};--row:${Math.floor(i / 2)}`}
+          data-cell
+          data-title={gallery.title}
+        >
+          <a href={galleryUrl(gallery)}>
+            <Photo
+              photo={{ ...photo, alt: `${photo.alt}, from ${gallery.title}` }}
+              priority={i < 2}
+              sizes={WALL_SIZES}
+              class="wall-photo"
+            />
+          </a>
+        </li>
       ))
     }
-  </div>
+  </ul>
 </div>
-<RememberScroll name="wall" />
 
 <div class="shade" aria-hidden="true"></div>
 <div class="labels" aria-hidden="true">
@@ -71,7 +53,6 @@ const columns = [
 
 <style>
   .wall {
-    --p: 0;
     height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -83,44 +64,41 @@ const columns = [
   .wall:focus-visible {
     outline-offset: -4px;
   }
+  /* Room to scroll in both directions; wall.ts keeps returning to the middle. */
   .wall::after {
     content: "";
     display: block;
-    height: calc(var(--rows) * 75vw - 100dvh);
+    height: 400000px;
   }
   .stage {
     position: sticky;
     top: 0;
     height: 100dvh;
     overflow: clip;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-  .column {
-    --travel: calc(100dvh - 100%);
     list-style: none;
-    will-change: transform;
   }
-  .left {
-    transform: translateY(calc(var(--p) * var(--travel)));
+  /* The shape of a 35mm portrait, so those show whole. The extra 1px hides seams. */
+  .cell {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: calc(75vw + 1px);
+    transform: translateY(calc(var(--row) * 75vw));
   }
   .right {
-    transform: translateY(calc((1 - var(--p)) * var(--travel)));
+    left: 50%;
+    transform: translateY(calc(100dvh - (var(--row) + 1) * 75vw));
   }
-  /* The shape of a 35mm portrait, so those show whole. */
-  .column li {
-    height: 75vw;
-  }
-  .column a {
+  .cell a {
     display: block;
     height: 100%;
   }
-  .column a:focus-visible {
+  .cell a:focus-visible {
     outline: 3px solid #fff;
     outline-offset: -6px;
   }
-  .column :global(.wall-photo) {
+  .cell :global(.wall-photo) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -160,23 +138,11 @@ const columns = [
   }
 
   @media (orientation: portrait) {
-    .wall::after {
-      display: none;
-    }
-    .stage {
-      position: static;
-      height: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .column {
-      display: contents;
-    }
-    .column li {
-      order: var(--i);
-      flex: none;
-      height: 150vw;
+    .cell {
+      left: 0;
+      width: 100%;
+      height: calc(150vw + 1px);
+      transform: translateY(calc(var(--i) * 150vw));
     }
   }
 </style>

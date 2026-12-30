@@ -119,7 +119,7 @@ two grow to fill the screen. It can't be skipped. It doesn't play when coming ba
 another page, or for people who ask their device for reduced motion. Add `?intro` to the
 home page address to always play it.
 
-On computers the home page has two columns that move in opposite directions as you
+The home page loops endlessly in both directions. On computers it has two columns that move in opposite directions as you
 scroll. On phones the photos are stacked. Clicking a photo opens its
 gallery. The top-left corner names the gallery of the photo at the top (of the left
 column, on computers), and the bottom-right corner the one at the bottom (of the right).
@@ -213,7 +213,7 @@ wall:
 ```
 
 - **Add, remove or reorder photos:** edit the list and push. The photo must be one of
-  the gallery's photos. List at least two.
+  the gallery's photos. List at least four.
 - **Order:** photos go left, right, left, right (top to bottom on phones). The first two
   are the ones that grow in the opening.
 - **Shape:** each photo gets a 2:3 portrait space, the shape of a 35mm portrait, so those show
@@ -446,12 +446,11 @@ src/
   home/
     GalleryMenu.astro         the list of galleries
     gallery-menu.ts           opening, closing and previews for that list
-    Wall.astro, wall.ts       the large photos and how they move on scroll
+    Wall.astro, wall.ts       the large photos and how they loop on scroll
     FilmstripIntro.astro      the opening's layout and animation
     filmstrip-intro.ts        when the opening starts and ends
   components/
     Photo.astro               one protected, responsive photo
-    RememberScroll.astro      keeps your place on the home page
     nav/SiteNav.astro         the site name that links home
     GalleryInfo.astro         a gallery's title
     BaseHead.astro            title, description, link-preview tags
