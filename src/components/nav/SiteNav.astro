@@ -13,11 +13,23 @@ const { current } = Astro.props;
   aria-label="Site"
   data-nav
 >
-  <a
-    class:list={["nav-item nav-home", { on: current === "home" }]}
-    href="/"
-    aria-current={current === "home" ? "page" : undefined}>{SITE.name}</a
-  >
+  {
+    current === "home" ? (
+      <button
+        class="nav-item nav-home on"
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`${SITE.name}: show all galleries`}
+        data-open-galleries
+      >
+        {SITE.name}
+      </button>
+    ) : (
+      <a class="nav-item nav-home" href="/">
+        {SITE.name}
+      </a>
+    )
+  }
 </nav>
 
 <style>

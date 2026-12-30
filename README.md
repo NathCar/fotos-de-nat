@@ -105,9 +105,13 @@ Every push to `main` redeploys the site, and every pull request gets a preview.
 | `/`                 | Home. One large portrait photo from each gallery, two to a screen, picked in `home.yaml`. |
 | `/galleries/<slug>` | One gallery.                                                                              |
 
-There is no page listing the galleries: visitors reach each one by clicking its photo on
-the home page. The site name links back home. It sits in the middle of the home page and at
-the bottom of a gallery, where on phones it inverts its colour over photos so it stays readable.
+On the home page the site name sits in the middle. Clicking it opens a list of every
+gallery, in `number` order. On computers, hovering a name fills the screen with a photo from
+that gallery: its `cover` if that's landscape, otherwise its first landscape photo. Close the
+list by clicking outside it or pressing Esc.
+
+In a gallery, the site name sits at the bottom and links back home. On phones it inverts its
+colour over photos so it stays readable.
 
 An opening plays the first time someone opens the home page, and again on every
 refresh: a blank cream page, a strip of small photos across the middle, then the middle
@@ -161,7 +165,7 @@ Add optional fields to control more:
 
 ```yaml
 # Required
-number: 10 # must be unique; the lowest is the site's link preview
+number: 10 # position in the list of galleries; must be unique
 title: Japan # shown under the photos and in the page title
 
 # Optional
@@ -180,13 +184,14 @@ what happens when it's left out.
 
 ### 3. Publish
 
-Add one of its photos to the `wall` list in `src/content/home.yaml`, since that's the only
-way visitors can reach it. Then commit and push. Vercel builds and deploys the site.
+Commit and push. Vercel builds and deploys the site, and the gallery appears in the list on
+the home page. To show one of its photos on the home page too, add it to the `wall` list in
+`src/content/home.yaml`.
 
 ### Changing a gallery later
 
 - **Reorder, remove or add photos:** edit the `photos` list and push.
-- **Change the order of galleries:** reorder the `wall` list in `home.yaml`.
+- **Change the order of galleries:** change their `number` values.
 - **Remove a photo:** if it's also listed in `home.yaml`, remove it there too, or the
   build stops with an error naming it.
 - **Remove a gallery:** delete its YAML file and any of its photos in `home.yaml`. The photos stay in Cloudinary until you
@@ -209,7 +214,6 @@ wall:
 
 - **Add, remove or reorder photos:** edit the list and push. The photo must be one of
   the gallery's photos. List at least two.
-- **Include every gallery:** the build prints a warning for any gallery with no photo here.
 - **Order:** photos go left, right, left, right (top to bottom on phones). The first two
   are the ones that grow in the opening.
 - **Shape:** portrait photos fit best. Every photo is cropped to fill its half of the screen.
@@ -218,10 +222,10 @@ wall:
 
 ### Required
 
-| Field    | Meaning                                                |
-| -------- | ------------------------------------------------------ |
-| `number` | Must be unique. The lowest is the site's link preview. |
-| `title`  | Shown under the photos and in the page title.          |
+| Field    | Meaning                                            |
+| -------- | -------------------------------------------------- |
+| `number` | Position in the list of galleries. Must be unique. |
+| `title`  | Shown under the photos and in the page title.      |
 
 ### Optional
 
@@ -439,6 +443,8 @@ src/
     scatter/                  the scattered vertical-scroll template
     strip/                    the sideways-scrolling row with click-to-enlarge
   home/
+    GalleryMenu.astro         the list of galleries
+    gallery-menu.ts           opening, closing and previews for that list
     Wall.astro, wall.ts       the large photos and how they move on scroll
     FilmstripIntro.astro      the opening's layout and animation
     filmstrip-intro.ts        when the opening starts and ends

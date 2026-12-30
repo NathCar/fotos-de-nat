@@ -1,6 +1,6 @@
 # The home page's large photos, in order, two to a screen. Each is gallery/photo:
 # the gallery's YAML filename, then a photo name from its photos list.
-# Clicking one opens its gallery, so include every gallery. Portraits fit best. The first two are the ones the opening grows.
+# Clicking one opens its gallery. Portrait photos fit best. The first two are the ones the opening grows.
 wall:
   - vietnam/0014_15
   - japan/DSCF5825

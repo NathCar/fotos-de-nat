@@ -1,0 +1,181 @@
+---
+import Photo from "../components/Photo.astro";
+import { widePhoto } from "../lib/cover";
+import { galleryUrl } from "../lib/routes";
+import type { Gallery } from "../lib/types";
+
+interface Props {
+  galleries: Gallery[];
+}
+
+const { galleries } = Astro.props;
+const count = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
+---
+
+<dialog class="menu" aria-label="Galleries" data-gallery-menu>
+  <div class="previews" aria-hidden="true">
+    {
+      galleries.map((gallery) => (
+        <div class="preview" data-preview={gallery.slug}>
+          <Photo
+            photo={{ ...widePhoto(gallery), alt: "" }}
+            sizes="100vw"
+            class="preview-photo"
+          />
+        </div>
+      ))
+    }
+  </div>
+  <button class="close" type="button" aria-label="Close" data-close>×</button>
+  <ul class="card" tabindex="-1" autofocus data-card>
+    {
+      galleries.map((gallery) => (
+        <li>
+          <a class="entry" href={galleryUrl(gallery)} data-slug={gallery.slug}>
+            <span>{gallery.title}</span>
+            <span class="count">{count(gallery.photos.length)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</dialog>
+
+<script>
+  import { initGalleryMenu } from "./gallery-menu";
+  const menu = document.querySelector<HTMLDialogElement>("[data-gallery-menu]");
+  const opener = document.querySelector<HTMLElement>("[data-open-galleries]");
+  if (menu && opener) initGalleryMenu(menu, opener);
+</script>
+
+<style>
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--ink);
+  }
+  .menu[open] {
+    display: grid;
+    place-items: center;
+    animation: menu-in 0.3s ease-out;
+  }
+  .menu::backdrop {
+    background: none;
+  }
+
+  .previews,
+  .preview {
+    position: absolute;
+    inset: 0;
+  }
+  .preview {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .preview.on {
+    opacity: 1;
+  }
+  .preview::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .preview :global(.preview-photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card {
+    position: relative;
+    width: min(440px, 100vw - 2 * var(--ms));
+    max-height: calc(100dvh - 2 * var(--ms));
+    overflow-y: auto;
+    list-style: none;
+    padding: 12px 0;
+    background: var(--paper);
+    font-size: max(14px, calc(var(--fs) * 1.25));
+    outline: none;
+  }
+  .entry {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 7px 20px;
+  }
+  .entry::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    width: 5px;
+    height: 1em;
+    background: var(--ink);
+    transform: translateY(-50%);
+    opacity: 0;
+  }
+  .entry.on::before {
+    opacity: 1;
+  }
+  .entry:focus-visible {
+    outline-offset: -4px;
+  }
+  .count {
+    color: var(--dim);
+    font-size: 0.8em;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .close {
+    display: none;
+  }
+
+  @media (orientation: portrait) {
+    .previews {
+      display: none;
+    }
+    .menu {
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .entry {
+      padding-block: 10px;
+    }
+    .close {
+      display: block;
+      position: absolute;
+      top: var(--ms);
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu[open] {
+      animation: none;
+    }
+    .preview {
+      transition: none;
+    }
+  }
+</style>
